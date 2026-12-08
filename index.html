@@ -4,63 +4,237 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
 <title>Sala da Galera</title>
 <style>
-  :root{--bg:#0d0e12;--card:#171921;--borda:#2a2d39;--txt:#ebebf0;--sub:#9a9cab;--azul:#4f6bff;--verde:#2fbf71;--verm:#e5484d}
+  :root{
+    --bg0:#1e1f22;--bg1:#2b2d31;--bg2:#313338;--bg3:#383a40;--bg4:#404249;--hover:#2e3035;--palco:#111214;
+    --txt:#dbdee1;--sub:#949ba4;--forte:#f2f3f5;--azul:#5865f2;--azul2:#4752c4;--verde:#23a55a;--verm:#da373c;--amar:#f0b232;
+    --link:#00a8fc;--sombra:0 8px 24px rgba(0,0,0,.45)
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  button,input,select{font:inherit;color:inherit}
-  .btn{background:var(--card);border:1px solid var(--borda);padding:.55rem .95rem;border-radius:8px;cursor:pointer;white-space:nowrap}
-  .btn:hover{border-color:#454a5c}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .btn.ativo{background:var(--azul);border-color:var(--azul)}
-  .btn.mic-on{background:var(--verde);border-color:var(--verde);color:#08130d}
-  .btn.sair{border-color:#5a2a2d;color:#ff9a9d}
-
-  /* entrada */
-  #entrada{min-height:100%;display:grid;place-items:center;padding:24px}
-  .cartao{width:100%;max-width:400px;background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:28px}
-  .cartao h1{margin:0 0 6px;font-size:1.6rem}
-  .cartao p{margin:0 0 20px;color:var(--sub)}
-  .cartao label{display:block;margin-bottom:14px;font-size:.9rem;color:var(--sub)}
-  .cartao input{display:block;width:100%;margin-top:6px;padding:.7rem .8rem;background:var(--bg);border:1px solid var(--borda);border-radius:8px}
-  .cartao input:focus{outline:2px solid var(--azul);outline-offset:1px}
-  .cartao .btn{width:100%;background:var(--azul);border-color:var(--azul);padding:.75rem;font-weight:600}
-  .cartao small{display:block;margin-top:14px;color:var(--sub)}
-
-  /* sala */
-  #sala{display:flex;flex-direction:column;min-height:100%}
-  header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:rgba(13,14,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--borda)}
-  header h2{margin:0 10px 0 4px;font-size:1rem}
-  header h2 span{color:var(--sub);font-weight:400}
-  header .esp{flex:1}
-  header select{background:var(--card);border:1px solid var(--borda);border-radius:8px;padding:.5rem}
-  header .chk{display:flex;gap:6px;align-items:center;color:var(--sub);font-size:.88rem;cursor:pointer}
-  #membros{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
-  .chip{font-size:.82rem;background:var(--card);border:1px solid var(--borda);border-radius:99px;padding:3px 10px;color:var(--sub)}
-  .chip b{color:var(--txt);font-weight:600}
-  .chip .ao-vivo{color:#ff6b6f}
-  .chip .falando{color:var(--verde)}
-
-  #grade{flex:1;display:grid;gap:10px;padding:10px 12px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-content:start}
-  .tile{position:relative;margin:0;background:#000;border:1px solid var(--borda);border-radius:10px;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 120px)}
-  .tile.destaque{grid-column:1/-1;order:-1}
-  .tile video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-  .tile figcaption{position:absolute;inset:auto 0 0 0;display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.88rem}
-  .tile .nome{font-weight:600}
-  .tile .info{color:#b9bbc8;font-size:.78rem}
-  .tile .acoes{margin-left:auto;display:flex;gap:6px;align-items:center;opacity:.35;transition:opacity .15s}
-  .tile:hover .acoes,.tile:focus-within .acoes{opacity:1}
-  .tile .acoes button{background:rgba(255,255,255,.12);border:0;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.8rem}
-  .tile .acoes input[type=range]{width:80px;accent-color:var(--azul)}
-  .tile .ativar-som{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:var(--azul);border:0;border-radius:8px;padding:.6rem 1rem;cursor:pointer;font-weight:600}
-  #vazio{grid-column:1/-1;text-align:center;color:var(--sub);padding:60px 20px;border:1px dashed var(--borda);border-radius:12px}
-  #vazio strong{display:block;color:var(--txt);font-size:1.05rem;margin-bottom:6px}
-
-  #avisos{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:20}
-  .aviso{background:var(--card);border:1px solid var(--borda);border-radius:8px;padding:.6rem .9rem;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:320px;font-size:.9rem}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg0);color:var(--txt);font:15px/1.375 "gg sans","Noto Sans","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
   [hidden]{display:none!important}
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#1a1b1e;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- entrada ---------- */
+  #entrada{height:100%;display:grid;place-items:center;padding:24px;background:var(--bg0)}
+  .cartao{width:100%;max-width:440px;background:var(--bg2);border-radius:8px;padding:32px;box-shadow:var(--sombra);animation:surgir .3s ease-out}
+  .cartao h1{margin:0 0 8px;font-size:24px;color:var(--forte);text-align:center}
+  .cartao>p{margin:0 0 22px;color:var(--sub);text-align:center}
+  .cartao label{display:block;margin-bottom:18px;font-size:12px;font-weight:700;letter-spacing:.02em;color:#b5bac1}
+  .cartao input{display:block;width:100%;margin-top:8px;padding:10px;background:var(--bg0);border:0;border-radius:4px;font-size:16px;color:var(--txt)}
+  .cartao input:focus{outline:2px solid var(--azul)}
+  .btn-azul{width:100%;background:var(--azul);border:0;border-radius:4px;padding:11px;font-weight:600;color:#fff;transition:background .15s}
+  .btn-azul:hover{background:var(--azul2)}
+  .btn-azul:disabled{opacity:.6;cursor:wait}
+  .cartao small{display:block;margin-top:14px;color:var(--sub);font-size:13px;text-align:center}
+
+  /* ---------- app ---------- */
+  #app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+  #app.sem-chat{grid-template-columns:minmax(0,1fr)}
+  #app.sem-chat #lateral{display:none}
+
+  #palco{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--palco)}
+  .topo{height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 16px;box-shadow:0 1px 0 rgba(0,0,0,.35);background:var(--palco);position:relative;z-index:3}
+  .topo .titulo{display:flex;align-items:center;gap:8px;color:var(--forte);font-weight:600;min-width:0}
+  .topo .titulo svg{color:var(--sub)}
+  .topo .titulo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #status-envio{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);min-width:0;white-space:nowrap;overflow:hidden}
+  #status-envio .alerta{color:var(--amar)}
+  .pilula-live{background:var(--verm);color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;border-radius:4px;padding:1px 6px;line-height:16px}
+  .topo .esp{flex:1}
+  .ico{position:relative;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:6px;background:transparent;color:#b5bac1;transition:background .12s,color .12s}
+  .ico:hover{background:var(--bg3);color:var(--forte)}
+  .ico.ativo{color:var(--forte)}
+  .badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--verm);color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 3px var(--palco)}
+
+  #cena{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;gap:10px;padding:10px}
+  #principal{display:none;flex:1;min-height:0}
+  #cena.foco #principal{display:flex}
+  #grade{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px}
+  #cena.foco #grade{flex:0 0 112px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-content:stretch}
+  #vazio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);padding:20px;pointer-events:none}
+  #vazio .box{pointer-events:auto;animation:surgir .35s ease-out}
+  #vazio .box svg{width:56px;height:56px;color:#4e5058;stroke-width:1.5}
+  #vazio h3{margin:10px 0 4px;color:var(--forte);font-size:20px}
+  #vazio p{margin:0 0 16px}
+  #vazio .btn-azul{width:auto;padding:10px 18px}
+
+  .tile{position:relative;width:var(--tw,480px);aspect-ratio:16/9;background:var(--bg1);border-radius:8px;overflow:hidden;contain:layout paint;cursor:pointer;animation:entrar .25s cubic-bezier(.2,.8,.2,1)}
+  #principal .tile{width:100%;height:100%;aspect-ratio:auto;cursor:zoom-out}
+  #cena.foco #grade .tile{width:auto;height:100%;flex:none}
+  .tile video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+  .tile::after{content:"";position:absolute;inset:0;border-radius:8px;border:2px solid transparent;pointer-events:none;transition:border-color .12s;z-index:4}
+  .tile.falando::after{border-color:var(--verde)}
+  .tile .live{position:absolute;top:8px;left:8px;z-index:2}
+  .tile .rotulo{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:8px;max-width:calc(100% - 140px);background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+  .tile .rotulo .nome{overflow:hidden;text-overflow:ellipsis}
+  .tile .rotulo .info{font-weight:400;color:#c4c9ce;font-size:12px}
+  .tile .acoes{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:4px;align-items:center;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+  .tile:hover .acoes,.tile:focus-within .acoes{opacity:1;transform:none}
+  .tile .acoes button,.tile .acoes label{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border:0;border-radius:6px;background:rgba(0,0,0,.65);color:#fff}
+  .tile .acoes button:hover{background:rgba(0,0,0,.85)}
+  .tile .acoes svg.i{width:18px;height:18px}
+  .tile .acoes input[type=range]{width:70px;accent-color:var(--azul)}
+  #cena.foco #grade .tile .acoes,#cena.foco #grade .tile .rotulo .info{display:none}
+  #cena.foco #grade .tile .rotulo{font-size:12px;max-width:calc(100% - 16px)}
+  .tile .cobertura{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg1);text-align:center;padding:10px;color:var(--sub);font-size:14px}
+  .tile.pausada .cobertura,.tile.sem-previa .cobertura{display:flex}
+  .tile .cobertura b{color:var(--forte);font-size:15px}
+  .tile .cobertura button{border:0;border-radius:4px;background:var(--bg4);color:var(--forte);padding:7px 14px;font-weight:600}
+  .tile .cobertura button:hover{background:#4e5058}
+  #cena.foco #grade .tile .cobertura span,#cena.foco #grade .tile .cobertura button{display:none}
+  .ativar-som{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;background:var(--azul);color:#fff;border:0;border-radius:14px;padding:4px 12px;font-size:13px;font-weight:600;box-shadow:var(--sombra)}
+  #cena.foco #grade .ativar-som{display:none}
+
+  .controles{flex:none;display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 12px 16px}
+  .redondo{position:relative;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--bg3);color:var(--forte);transition:background .15s,transform .1s}
+  .redondo:hover{background:#4e5058}
+  .redondo:active{transform:scale(.94)}
+  .redondo.ligado{background:var(--verde)}
+  .redondo.ligado:hover{background:#1f914d}
+  .redondo.sair{background:var(--verm)}
+  .redondo.sair:hover{background:#a12829}
+  .redondo:disabled{opacity:.4;cursor:not-allowed}
+  [data-dica]:hover::before{content:attr(data-dica);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#111214;color:var(--forte);font-size:13px;font-weight:600;padding:6px 10px;border-radius:5px;white-space:nowrap;box-shadow:var(--sombra);pointer-events:none;z-index:20;animation:surgir .12s ease-out}
+  .topo [data-dica]:hover::before{bottom:auto;top:calc(100% + 8px)}
+  .pop-wrap{position:relative}
+  .popover{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);width:300px;background:#111214;border-radius:8px;padding:16px;box-shadow:var(--sombra);z-index:10;animation:surgir .15s ease-out}
+  .popover h4{margin:0 0 12px;font-size:12px;letter-spacing:.02em;color:#b5bac1}
+  .popover select{width:100%;margin:6px 0 14px;padding:9px;border:0;border-radius:4px;background:var(--bg0)}
+  .popover .chk{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:14px;cursor:pointer}
+  .popover .chk input{margin-top:3px;accent-color:var(--azul)}
+  .popover .chk small{display:block;color:var(--sub);font-size:12px}
+  .popover .dica{margin:4px 0 0;font-size:12px;color:var(--sub)}
+
+  /* ---------- lateral: chat e pessoas ---------- */
+  #lateral{display:flex;flex-direction:column;min-height:0;background:var(--bg2);border-left:1px solid var(--bg0)}
+  .abas{height:48px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .abas button{border:0;background:transparent;color:var(--sub);padding:6px 10px;border-radius:4px;font-weight:600}
+  .abas button:hover{background:var(--hover);color:var(--txt)}
+  .abas button.ativa{background:var(--bg4);color:var(--forte)}
+  .abas .esp{flex:1}
+  .aba{flex:1;min-height:0;display:flex;flex-direction:column}
+  #mensagens{flex:1;min-height:0;overflow-y:auto;padding:12px 0 8px;overscroll-behavior:contain}
+  .boas-vindas{padding:8px 16px 12px}
+  .boas-vindas .grande{width:68px;height:68px;border-radius:50%;background:var(--bg4);display:grid;place-items:center;margin-bottom:8px}
+  .boas-vindas .grande svg{width:36px;height:36px}
+  .boas-vindas h3{margin:0 0 4px;color:var(--forte);font-size:22px}
+  .boas-vindas p{margin:0;color:var(--sub);font-size:14px}
+
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--c,#5865f2);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none;user-select:none;transition:box-shadow .12s}
+  .falando>.avatar,.falando .av-pessoa{box-shadow:0 0 0 2px var(--bg2),0 0 0 4px var(--verde)}
+
+  .msg{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:2px 16px 2px 14px;margin-top:16px;animation:msg-in .18s ease-out}
+  .msg.continua{margin-top:0}
+  .msg:hover{background:var(--hover)}
+  .msg .resp-linha{grid-row:1;grid-column:1/-1;display:flex;align-items:center;gap:6px;padding-left:20px;margin-bottom:2px;font-size:13px;color:var(--sub);cursor:pointer;min-width:0}
+  .msg .resp-linha::before{content:"";flex:none;width:30px;height:9px;margin-top:9px;border-left:2px solid #4e5058;border-top:2px solid #4e5058;border-top-left-radius:6px}
+  .msg .resp-linha b{color:var(--txt);font-weight:600;flex:none}
+  .msg .resp-linha span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg .resp-linha:hover span{color:var(--forte)}
+  .msg .av-msg{grid-row:2;grid-column:1;margin-top:2px}
+  .msg .hora-lateral{grid-row:2;grid-column:1;display:none;font-size:11px;color:var(--sub);text-align:right;padding-top:3px;visibility:hidden}
+  .msg.continua .av-msg,.msg.continua .cab{display:none}
+  .msg.continua .hora-lateral{display:block}
+  .msg.continua:hover .hora-lateral{visibility:visible}
+  .msg .corpo{grid-row:2;grid-column:2;min-width:0}
+  .msg .cab{display:flex;align-items:baseline;gap:8px}
+  .msg .autor{font-weight:600;color:var(--forte)}
+  .msg time{font-size:12px;color:var(--sub)}
+  .msg .txt{color:var(--txt);overflow-wrap:anywhere;white-space:normal}
+  .msg .txt.jumbo{font-size:44px;line-height:1.2}
+  .msg .nota{font-style:italic;color:var(--sub);font-size:13px}
+  .msg.mencionado{background:rgba(240,178,50,.08)}
+  .msg.mencionado::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--amar)}
+  .msg.mencionado:hover{background:rgba(240,178,50,.12)}
+  .msg.piscar{animation:piscar 1.2s ease-out}
+  .msg .txt a{color:var(--link);text-decoration:none}
+  .msg .txt a:hover{text-decoration:underline}
+  .msg code{background:var(--bg1);border-radius:4px;padding:.1em .3em;font:85%/1.4 Consolas,"Cascadia Mono",monospace}
+  .msg pre{margin:4px 0;background:var(--bg1);border:1px solid var(--bg0);border-radius:4px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg pre code{background:none;padding:0}
+  .spoiler{background:#1e1f22;color:transparent;border-radius:3px;cursor:pointer;transition:background .1s}
+  .spoiler:hover{background:#232428}
+  .spoiler.visto{background:rgba(255,255,255,.1);color:inherit;cursor:text}
+  .mencao{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 2px;font-weight:500}
+  .anexo{display:block;max-width:min(100%,320px);max-height:300px;border-radius:8px;margin-top:4px;cursor:zoom-in;background:var(--bg1)}
+  .reacoes{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .reacoes:empty{display:none}
+  .reacao{display:flex;align-items:center;gap:6px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:8px;background:var(--bg1);color:var(--sub);font-size:14px;font-weight:600;transition:border-color .1s,transform .1s}
+  .reacao:hover{border-color:#4e5058}
+  .reacao:active{transform:scale(.92)}
+  .reacao.minha{background:rgba(88,101,242,.15);border-color:var(--azul);color:#dee0fc}
+  .ferramentas{position:absolute;right:14px;top:-16px;z-index:2;display:none;background:var(--bg2);border:1px solid #26272b;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.3);padding:2px}
+  .msg:hover .ferramentas{display:flex}
+  .ferramentas button{display:grid;place-items:center;width:32px;height:30px;border:0;border-radius:4px;background:transparent;font-size:17px;color:#b5bac1}
+  .ferramentas button:hover{background:var(--bg4);color:var(--forte)}
+  .ferramentas svg.i{width:18px;height:18px}
+
+  .msg-sistema{display:flex;align-items:center;gap:14px;padding:3px 16px 3px 26px;margin-top:10px;color:var(--sub);font-size:14px;animation:msg-in .18s ease-out}
+  .msg-sistema svg.i{width:18px;height:18px}
+  .msg-sistema.entrou svg{color:var(--verde)}
+  .msg-sistema.saiu svg{color:var(--verm)}
+  .msg-sistema.live svg{color:var(--verm)}
+  .msg-sistema b{color:var(--forte);font-weight:600}
+  .msg-sistema time{font-size:12px;margin-left:2px}
+
+  #novas{position:sticky;bottom:6px;margin:0 auto;display:block;width:max-content;border:0;border-radius:16px;background:var(--azul);color:#fff;font-size:13px;font-weight:600;padding:5px 14px;box-shadow:var(--sombra);animation:surgir .15s ease-out}
+
+  #form-chat{flex:none;position:relative;padding:0 16px 4px}
+  #respondendo{display:flex;align-items:center;gap:6px;background:var(--bg1);border-radius:8px 8px 0 0;padding:8px 12px;font-size:13px;color:var(--sub)}
+  #respondendo b{color:var(--txt)}
+  #respondendo button{margin-left:auto;border:0;background:transparent;color:var(--sub);font-size:18px;line-height:1}
+  #respondendo:not([hidden])+.caixa{border-top-left-radius:0;border-top-right-radius:0}
+  .caixa{display:flex;align-items:flex-end;gap:2px;background:var(--bg3);border-radius:8px;padding:0 6px}
+  .caixa .ico{width:40px;height:44px;font-size:20px;border-radius:6px}
+  .caixa .ico:hover{background:transparent}
+  #texto{flex:1;min-width:0;background:transparent;border:0;outline:0;resize:none;padding:11px 4px;max-height:220px;line-height:1.375;color:var(--txt)}
+  #texto::placeholder{color:#6d6f78}
+  #digitando{height:22px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt);padding-left:2px}
+  #digitando b{font-weight:700}
+  .pontos{display:inline-flex;gap:3px}
+  .pontos i{width:5px;height:5px;border-radius:50%;background:var(--txt);animation:pulo 1.2s infinite}
+  .pontos i:nth-child(2){animation-delay:.15s}
+  .pontos i:nth-child(3){animation-delay:.3s}
+  #picker{position:absolute;right:16px;bottom:calc(100% + 6px);width:312px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:10px;background:var(--bg1);border-radius:8px;box-shadow:var(--sombra);z-index:10;animation:surgir .12s ease-out}
+  #picker button{border:0;background:transparent;border-radius:4px;font-size:22px;height:34px}
+  #picker button:hover{background:var(--bg4)}
+  #aba-chat.arrastando #mensagens{outline:2px dashed var(--azul);outline-offset:-8px}
+
+  #aba-pessoas{overflow-y:auto;padding:8px}
+  .grupo-titulo{margin:16px 8px 4px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--sub)}
+  .pessoa{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:4px;color:var(--sub)}
+  .pessoa.clicavel{cursor:pointer}
+  .pessoa:hover{background:var(--hover);color:var(--txt)}
+  .pessoa .avatar{width:32px;height:32px;font-size:14px}
+  .pessoa .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--txt)}
+  .pessoa svg.i{width:16px;height:16px;color:var(--sub)}
+
+  #lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);display:grid;place-items:center;cursor:zoom-out;animation:surgir .15s ease-out}
+  #lightbox img{max-width:92vw;max-height:90vh;border-radius:4px}
+  #avisos{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
+  .aviso{background:#111214;color:var(--forte);border-radius:6px;padding:9px 14px;box-shadow:var(--sombra);font-size:14px;animation:surgir .18s ease-out}
+
+  @keyframes surgir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes entrar{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  @keyframes msg-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @keyframes piscar{0%,30%{background:rgba(88,101,242,.25)}100%{background:transparent}}
+  @keyframes pulo{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-3px);opacity:1}}
+  ::view-transition-group(*){animation-duration:.28s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+
+  @media (max-width:900px){
+    #app{grid-template-columns:minmax(0,1fr)}
+    #lateral{position:fixed;inset:0;z-index:30}
+    .controles{gap:8px}
+  }
 </style>
 </head>
 <body>
@@ -68,49 +242,130 @@
 <main id="entrada">
   <form class="cartao" id="form-entrar">
     <h1>Sala da Galera</h1>
-    <p>Cada um compartilha a tela do jogo e todo mundo assiste ao mesmo tempo. Sem conta, sem instalar nada.</p>
-    <label>Seu nome
+    <p>Telas ao vivo e chat para jogar junto. Sem conta, sem instalar nada.</p>
+    <label>SEU NOME
       <input id="nome" maxlength="20" required autocomplete="nickname">
     </label>
-    <label>Código da sala
+    <label>CÓDIGO DA SALA
       <input id="codigo" maxlength="30" required placeholder="ex.: galera-do-gabriel" autocomplete="off">
     </label>
-    <button class="btn" id="btn-entrar">Entrar na sala</button>
-    <small>Todo mundo usa o mesmo código. Funciona melhor no Chrome ou Edge do computador.</small>
+    <button class="btn-azul" id="btn-entrar">Entrar na sala</button>
+    <small>Todo mundo usa o mesmo código. Melhor no Chrome ou Edge do computador.</small>
   </form>
 </main>
 
-<section id="sala" hidden>
-  <header>
-    <h2>Sala <span id="nome-sala"></span></h2>
-    <button class="btn" id="btn-tela">Compartilhar tela</button>
-    <button class="btn" id="btn-mic">Microfone: desligado</button>
-    <select id="qualidade" title="Qualidade da sua transmissão">
-      <option value="480p30">480p · internet fraca</option>
-      <option value="720p30" selected>720p 30fps</option>
-      <option value="720p60">720p 60fps</option>
-      <option value="1080p30">1080p 30fps</option>
-      <option value="1080p60">1080p 60fps</option>
-    </select>
-    <label class="chk" title="Manda o som do PC junto. Use fone para não dar eco. Se estiverem conversando por outro app, deixe desligado.">
-      <input type="checkbox" id="som-jogo"> enviar som do jogo
-    </label>
-    <span class="esp"></span>
-    <button class="btn" id="btn-link">Copiar link</button>
-    <button class="btn sair" id="btn-sair">Sair</button>
-  </header>
-  <div id="membros"></div>
-  <div id="grade">
-    <div id="vazio"><strong>Ninguém transmitindo ainda</strong>Clique em "Compartilhar tela" e escolha a janela do jogo.</div>
-  </div>
-</section>
+<div id="app" hidden>
+  <section id="palco">
+    <header class="topo">
+      <div class="titulo"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4V9Z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg><b id="nome-sala"></b></div>
+      <div id="status-envio" hidden></div>
+      <span class="esp"></span>
+      <button class="ico" id="btn-convidar" data-dica="Copiar convite" aria-label="Copiar link de convite"></button>
+      <button class="ico" id="btn-layout" data-dica="Grade / foco" aria-label="Alternar grade e foco"></button>
+      <button class="ico ativo" id="btn-chat" data-dica="Chat" aria-label="Mostrar ou ocultar o chat"><span class="badge" id="badge-chat" hidden></span></button>
+    </header>
 
+    <div id="cena">
+      <div id="principal"></div>
+      <div id="grade"></div>
+      <div id="vazio">
+        <div class="box">
+          <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <h3>Ninguém ao vivo</h3>
+          <p>Compartilhe a tela do seu jogo para a galera assistir.</p>
+          <button class="btn-azul" id="btn-vazio-tela">Compartilhar tela</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="controles">
+      <button class="redondo" id="btn-mic" data-dica="Ligar microfone" aria-pressed="false"></button>
+      <button class="redondo" id="btn-tela" data-dica="Compartilhar tela" aria-pressed="false"></button>
+      <div class="pop-wrap">
+        <button class="redondo" id="btn-config" data-dica="Qualidade e som" aria-expanded="false"></button>
+        <div class="popover" id="pop-config" hidden>
+          <h4>QUALIDADE DA SUA TRANSMISSÃO</h4>
+          <select id="qualidade" aria-label="Qualidade">
+            <option value="480p30">480p 30fps · internet fraca</option>
+            <option value="720p30" selected>720p 30fps · recomendado</option>
+            <option value="720p60">720p 60fps</option>
+            <option value="1080p30">1080p 30fps</option>
+            <option value="1080p60">1080p 60fps · PC e internet fortes</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="som-jogo"><span>Enviar som do jogo<small>Use fone, senão a call volta como eco.</small></span></label>
+          <label class="chk"><input type="checkbox" id="ver-previa"><span>Ver minha própria tela<small>Desligado economiza o seu PC.</small></span></label>
+          <p class="dica">Ficou pesado? Use 720p 30fps e confira se a aceleração de hardware está ligada no Chrome (Configurações → Sistema).</p>
+        </div>
+      </div>
+      <button class="redondo sair" id="btn-sair" data-dica="Sair da sala"></button>
+    </footer>
+  </section>
+
+  <aside id="lateral">
+    <div class="abas" role="tablist">
+      <button class="ativa" data-aba="chat" role="tab">Chat</button>
+      <button data-aba="pessoas" role="tab">Pessoas · <span id="qtd-pessoas">1</span></button>
+      <span class="esp"></span>
+      <button class="ico" id="btn-fechar-chat" aria-label="Fechar chat" data-dica="Fechar"></button>
+    </div>
+    <div id="aba-chat" class="aba">
+      <div id="mensagens" role="log" aria-live="polite">
+        <div class="boas-vindas">
+          <div class="grande"></div>
+          <h3>Bem-vindo à sala!</h3>
+          <p>Este é o começo da conversa. Arraste ou cole imagens aqui. Use **negrito**, *itálico*, `código`, ||spoiler|| e @nome.</p>
+        </div>
+        <button id="novas" hidden>Novas mensagens ↓</button>
+      </div>
+      <form id="form-chat" autocomplete="off">
+        <div id="respondendo" hidden>Respondendo a <b></b><button type="button" aria-label="Cancelar resposta">×</button></div>
+        <div class="caixa">
+          <button type="button" class="ico" id="btn-anexo" aria-label="Enviar imagem"></button>
+          <textarea id="texto" rows="1" maxlength="2000" placeholder="Conversar na sala"></textarea>
+          <button type="button" class="ico" id="btn-emoji" aria-label="Emojis">😊</button>
+        </div>
+        <input type="file" id="arquivo" accept="image/*" hidden>
+        <div id="picker" hidden></div>
+        <div id="digitando" aria-live="polite"></div>
+      </form>
+    </div>
+    <div id="aba-pessoas" class="aba" hidden></div>
+  </aside>
+</div>
+
+<div id="lightbox" hidden><img alt=""></div>
 <div id="avisos" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s);
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+
+  // ---------- ícones ----------
+  const ICONES = {
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    micOff: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>',
+    tela: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V8M9.5 10.5 12 8l2.5 2.5"/>',
+    telaOff: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9 7l6 6M15 7l-6 6"/>',
+    ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    sair: '<path d="M3 14.5c5-4.7 13-4.7 18 0l-1.8 2.8-3.7-1v-2.6c-2.3-.8-4.7-.8-7 0v2.6l-3.7 1L3 14.5Z"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4V5Z"/>',
+    convidar: '<circle cx="10" cy="8" r="4"/><path d="M2.5 20.5c.6-3.6 3.8-5.5 7.5-5.5 1.5 0 2.9.3 4 .9M19 8v6M16 11h6"/>',
+    grade: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
+    volume: '<path d="M4 9h4l5-4v14l-5-4H4V9Z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+    cheia: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    olhoOff: '<path d="M3 3l18 18M10.6 6.1c.5-.1.9-.1 1.4-.1 5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6c1.6 0 3.1-.4 4.4-1.1"/>',
+    responder: '<path d="M10 8 5 12l5 4M5 12h9a5 5 0 0 1 5 5v1"/>',
+    mais: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    setaVolta: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    hash: '<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>'
+  };
+  const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONES[n] + '</svg>';
+
+  // ---------- rede ----------
   const ICE = { iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
@@ -118,7 +373,8 @@
     { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
     { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
   ]};
-  const PREFIXO = 'saladagalera-v1-';
+  const PREFIXO = 'saladagalera-v2-';
+  const TEMPO_SEM_SINAL = 60000;
   const QUAL = {
     '480p30':  { h: 480,  fps: 30, br: 1200000 },
     '720p30':  { h: 720,  fps: 30, br: 2500000 },
@@ -126,37 +382,84 @@
     '1080p30': { h: 1080, fps: 30, br: 4000000 },
     '1080p60': { h: 1080, fps: 60, br: 6000000 }
   };
+  // quanto cada espectador recebe, conforme o tamanho em que a tela aparece para ele
+  const NIVEL = {
+    alta:  q => ({ h: q.h, fps: q.fps, br: q.br }),
+    media: q => ({ h: Math.min(q.h, 540), fps: Math.min(q.fps, 30), br: Math.round(q.br * 0.45) }),
+    baixa: q => ({ h: Math.min(q.h, 360), fps: 15, br: Math.max(300000, Math.round(q.br * 0.18)) })
+  };
+  const NIVEIS_VALIDOS = new Set(['alta', 'media', 'baixa', 'pausa']);
 
   const eu = { id: null, nome: '' };
   let peer = null, registro = null, connRegistro = null, ultimoRegistro = 0, registroAgendado = false;
-  let codigo = '', idRegistro = '', saiu = false;
-  const pares = new Map();        // id -> { nome, conn, visto, tela, mic }
+  let codigo = '', idRegistro = '', saiu = false, pediuHistorico = false;
+  const pares = new Map();       // id -> { nome, conn, visto, tela, mic, nivelPedido }
   const pendentes = new Set();
-  const registrados = new Map();  // (só quem é o registro) id -> { conn, nome, visto }
+  const registrados = new Map();
   const meus = { tela: null, mic: null };
   const saindo = { tela: new Map(), mic: new Map() };
-  const tiles = new Map();        // id -> { el, video, call }
-  const audios = new Map();       // id -> { el, call }
+  const tiles = new Map();       // id -> { el, video, call, pausado, nivelEnviado, visivel }
+  const audios = new Map();      // id -> { el, call, fala }
+  let destaqueId = null, contTile = 0;
+
+  // ---------- utilidades ----------
+  const CORES = ['#5865f2', '#3ba55c', '#faa61a', '#ed4245', '#eb459e', '#9b59b6', '#1abc9c', '#e67e22'];
+  function cor(nome) { let h = 0; for (const ch of String(nome)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return CORES[h % CORES.length]; }
+  function avatarEl(nome, extra) {
+    const a = document.createElement('div');
+    a.className = 'avatar' + (extra ? ' ' + extra : '');
+    a.style.setProperty('--c', cor(nome));
+    a.textContent = (Array.from(String(nome).trim())[0] || '?').toUpperCase();
+    return a;
+  }
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const hora = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  function dataHora(ts) {
+    const d = new Date(ts), hoje = new Date();
+    const ontem = new Date(); ontem.setDate(hoje.getDate() - 1);
+    if (d.toDateString() === hoje.toDateString()) return 'Hoje às ' + hora(ts);
+    if (d.toDateString() === ontem.toDateString()) return 'Ontem às ' + hora(ts);
+    return d.toLocaleDateString('pt-BR') + ' ' + hora(ts);
+  }
+  function nomeDe(id) { return id === eu.id ? eu.nome : (pares.get(id) ? pares.get(id).nome : 'Alguém'); }
+  function aviso(txt) {
+    const d = document.createElement('div');
+    d.className = 'aviso'; d.textContent = txt;
+    $('#avisos').appendChild(d);
+    setTimeout(() => d.remove(), 3500);
+  }
+  function transicao(fn) {
+    if (document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const vt = document.startViewTransition(fn);
+      for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p.catch(() => {});
+    } else fn();
+  }
+
+  // ---------- montar ícones ----------
+  $('#btn-convidar').innerHTML = ic('convidar');
+  $('#btn-layout').innerHTML = ic('grade');
+  $('#btn-chat').insertAdjacentHTML('afterbegin', ic('chat'));
+  $('#btn-config').innerHTML = ic('ajustes');
+  $('#btn-sair').innerHTML = ic('sair');
+  $('#btn-anexo').innerHTML = ic('mais');
+  $('#btn-fechar-chat').innerHTML = ic('fechar');
+  $('.boas-vindas .grande').innerHTML = ic('hash');
 
   // ---------- entrada ----------
   const params = new URLSearchParams(location.search);
   $('#nome').value = localStorage.getItem('sg-nome') || '';
   if (params.get('sala')) $('#codigo').value = params.get('sala');
   (($('#nome').value && $('#codigo').value) ? $('#btn-entrar') : ($('#nome').value ? $('#codigo') : $('#nome'))).focus();
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-    $('#btn-tela').disabled = true;
-    $('#btn-tela').title = 'Este aparelho só assiste (compartilhar tela só no computador)';
-  }
+  const podeCompartilhar = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 
   $('#form-entrar').addEventListener('submit', e => {
     e.preventDefault();
-    eu.nome = $('#nome').value.trim().slice(0, 20) || 'Jogador';
+    eu.nome = $('#nome').value.trim().replace(/\s+/g, ' ').slice(0, 20) || 'Jogador';
     codigo = $('#codigo').value.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     if (!codigo) { aviso('Use letras, números ou hífen no código.'); return; }
     if (typeof Peer === 'undefined') { aviso('Não carregou a biblioteca de conexão. Recarregue a página.'); return; }
     localStorage.setItem('sg-nome', eu.nome);
-    try { history.replaceState(null, '', '?sala=' + encodeURIComponent(codigo)); } catch (_) { /* aberto como arquivo local */ }
+    try { history.replaceState(null, '', '?sala=' + encodeURIComponent(codigo)); } catch (_) {}
     idRegistro = PREFIXO + codigo;
     $('#btn-entrar').disabled = true;
     $('#btn-entrar').textContent = 'Conectando…';
@@ -166,15 +469,20 @@
   function iniciar() {
     peer = new Peer({ config: ICE, debug: 1 });
     peer.on('open', id => {
-      if (eu.id) return; // reconexão
+      if (eu.id) return;
       eu.id = id;
       $('#entrada').hidden = true;
-      $('#sala').hidden = false;
+      $('#app').hidden = false;
       $('#nome-sala').textContent = codigo;
-      document.title = 'Sala ' + codigo + ' · Sala da Galera';
-      renderMembros();
+      document.title = codigo + ' · Sala da Galera';
+      if (innerWidth <= 900) definirChat(false);
+      if (!podeCompartilhar) { $('#btn-tela').disabled = true; $('#btn-tela').dataset.dica = 'Só no computador'; $('#btn-vazio-tela').hidden = true; }
+      atualizarBotoes();
+      renderPessoas();
+      sistema('entrou', '<b>Você</b> entrou na sala.');
       tentarRegistro();
-      setInterval(batimento, 4000);
+      setInterval(batimento, 5000);
+      new ResizeObserver(() => agendarLayout()).observe($('#cena'));
     });
     peer.on('connection', aceitarConexao);
     peer.on('call', receberChamada);
@@ -191,14 +499,13 @@
         $('#btn-entrar').textContent = 'Entrar na sala';
         try { peer.destroy(); } catch (_) {}
       } else if (err.type === 'network' || err.type === 'server-error') {
-        aviso('Conexão com o servidor oscilou. Tentando de novo…');
+        aviso('A conexão oscilou. Tentando de novo…');
       }
     });
   }
 
-  // ---------- registro da sala (quem chegar primeiro guarda a lista) ----------
+  // ---------- registro da sala: quem chega primeiro guarda a lista ----------
   function tentarRegistro() {
-    // registroAgendado continua true enquanto a tentativa está em andamento
     if (registro || saiu) { registroAgendado = false; return; }
     const r = new Peer(idRegistro, { config: ICE, debug: 1 });
     let aberto = false;
@@ -249,7 +556,7 @@
     setTimeout(tentarRegistro, base + Math.random() * 2500);
   }
 
-  // ---------- conexões entre os jogadores ----------
+  // ---------- conexões entre jogadores ----------
   function conectarPar(id) {
     pendentes.add(id);
     const c = peer.connect(id, { reliable: true, metadata: { tipo: 'membro' } });
@@ -258,12 +565,10 @@
     prepararConexao(c);
     setTimeout(() => pendentes.delete(id), 15000);
   }
-
   function aceitarConexao(c) {
     if (!c.metadata || c.metadata.tipo !== 'membro') { c.close(); return; }
     prepararConexao(c);
   }
-
   function prepararConexao(c) {
     c.on('open', () => c.send({ t: 'oi', nome: eu.nome, tela: !!meus.tela, mic: !!meus.mic }));
     c.on('data', d => tratarMensagem(c, d));
@@ -278,7 +583,7 @@
       const ja = pares.get(id);
       if (ja) {
         if (ja.conn !== c) {
-          // duas conexões cruzadas: as duas pontas ficam com a aberta por quem tem o menor id
+          // conexões cruzadas: as duas pontas ficam com a aberta por quem tem o menor id
           const iniciadorDeC = c._saida ? eu.id : id;
           const menor = eu.id < id ? eu.id : id;
           if (iniciadorDeC === menor) { const velha = ja.conn; ja.conn = c; setTimeout(() => velha.close(), 2000); }
@@ -286,19 +591,35 @@
         }
         return;
       }
-      pares.set(id, { nome: String(d.nome || 'Jogador').slice(0, 20), conn: c, visto: Date.now(), tela: !!d.tela, mic: !!d.mic });
-      aviso(pares.get(id).nome + ' entrou na sala');
+      const nome = String(d.nome || 'Jogador').slice(0, 20);
+      pares.set(id, { nome, conn: c, visto: Date.now(), tela: !!d.tela, mic: !!d.mic, nivelPedido: 'media' });
+      sistema('entrou', '<b></b> entrou na sala.', nome);
       enviarStream(id, 'tela');
       enviarStream(id, 'mic');
-      renderMembros();
+      if (!pediuHistorico) { pediuHistorico = true; c.send({ t: 'hist?' }); }
+      renderPessoas();
       return;
     }
     const p = pares.get(id);
     if (!p) return;
     p.visto = Date.now();
-    if (d.t === 'estado') { p.tela = !!d.tela; p.mic = !!d.mic; renderMembros(); }
-    else if (d.t === 'parou') { if (d.tipo === 'tela') removerTela(id); else removerMic(id); }
-    else if (d.t === 'tchau') removerPar(id);
+    switch (d.t) {
+      case 'estado':
+        if (!p.tela && d.tela) sistema('live', '<b></b> começou a transmitir.', p.nome);
+        p.tela = !!d.tela; p.mic = !!d.mic; renderPessoas(); break;
+      case 'parou': if (d.tipo === 'tela') removerTela(id); else removerMic(id); break;
+      case 'nivel': if (NIVEIS_VALIDOS.has(d.nivel)) { p.nivelPedido = d.nivel; aplicarNivel(id); } break;
+      case 'msg': receberMsg(d.m, id); break;
+      case 'reacao': {
+        const m = msgs.get(d.id);
+        if (m && typeof d.emoji === 'string' && d.emoji.length <= 8) aplicarReacao(m, d.emoji, id, p.nome, !!d.on);
+        break;
+      }
+      case 'digitando': mostrarDigitando(id); break;
+      case 'hist?': c.send({ t: 'hist', msgs: exportarHistorico() }); break;
+      case 'hist': if (Array.isArray(d.msgs)) d.msgs.slice(-150).forEach(m => receberMsg(m, null, true)); break;
+      case 'tchau': removerPar(id); break;
+    }
   }
 
   function removerPar(id) {
@@ -308,8 +629,9 @@
     try { p.conn.close(); } catch (_) {}
     for (const tipo of ['tela', 'mic']) { const c = saindo[tipo].get(id); if (c) { c.close(); saindo[tipo].delete(id); } }
     removerTela(id); removerMic(id);
-    aviso(p.nome + ' saiu');
-    renderMembros();
+    digitando.delete(id); renderDigitando();
+    sistema('saiu', '<b></b> saiu da sala.', p.nome);
+    renderPessoas();
   }
 
   function enviarTodos(msg) {
@@ -320,52 +642,98 @@
     if (saiu) return;
     const agora = Date.now();
     enviarTodos({ t: 'ping' });
-    for (const [id, p] of pares) if (agora - p.visto > 16000) removerPar(id);
+    recalcularNiveis();
+    for (const [id, p] of pares) if (agora - p.visto > TEMPO_SEM_SINAL) removerPar(id);
     if (registro) {
-      for (const [id, x] of registrados) if (agora - x.visto > 16000) { registrados.delete(id); try { x.conn.close(); } catch (_) {} }
+      for (const [id, x] of registrados) if (agora - x.visto > TEMPO_SEM_SINAL) { registrados.delete(id); try { x.conn.close(); } catch (_) {} }
     } else if (connRegistro) {
       if (connRegistro.open) connRegistro.send({ t: 'ping' });
-      if (agora - ultimoRegistro > 16000) { const c = connRegistro; connRegistro = null; try { c.close(); } catch (_) {} agendarRegistro(); }
+      if (agora - ultimoRegistro > TEMPO_SEM_SINAL) { const c = connRegistro; connRegistro = null; try { c.close(); } catch (_) {} agendarRegistro(); }
     } else agendarRegistro();
   }
 
   // ---------- mídia ----------
+  // Prefere H.264: no Windows o Chrome codifica e decodifica pela placa de vídeo, aliviando o processador.
+  function preferirH264(sdp) {
+    const L = sdp.split('\r\n');
+    const mi = L.findIndex(l => l.startsWith('m=video'));
+    if (mi < 0) return sdp;
+    let fim = L.findIndex((l, i) => i > mi && l.startsWith('m='));
+    if (fim < 0) fim = L.length;
+    const h264 = new Set(), fmtp = {};
+    for (let i = mi; i < fim; i++) {
+      let m = L[i].match(/^a=rtpmap:(\d+) H264\/90000/i); if (m) h264.add(m[1]);
+      m = L[i].match(/^a=fmtp:(\d+) (.*)$/); if (m) fmtp[m[1]] = m[2];
+    }
+    if (!h264.size) return sdp;
+    const rtx = new Set(Object.keys(fmtp).filter(pt => { const a = (fmtp[pt] || '').match(/apt=(\d+)/); return a && h264.has(a[1]); }));
+    const partes = L[mi].split(' ');
+    const pts = partes.slice(3);
+    const nota = pt => (/packetization-mode=1/.test(fmtp[pt] || '') ? 2 : 0) + (/profile-level-id=42e0/i.test(fmtp[pt] || '') ? 1 : 0);
+    const h = pts.filter(p => h264.has(p)).sort((a, b) => nota(b) - nota(a));
+    const r = pts.filter(p => rtx.has(p));
+    const resto = pts.filter(p => !h264.has(p) && !rtx.has(p));
+    L[mi] = partes.slice(0, 3).concat(h, r, resto).join(' ');
+    return L.join('\r\n');
+  }
+
   function enviarStream(id, tipo) {
     const s = meus[tipo];
     if (!s || !peer) return;
     const antiga = saindo[tipo].get(id); if (antiga) antiga.close();
-    const call = peer.call(id, s, { metadata: { tipo } });
+    const call = peer.call(id, s, { metadata: { tipo }, sdpTransform: preferirH264 });
     if (!call) return;
     saindo[tipo].set(id, call);
-    if (tipo === 'tela') ajustarBitrate(call);
+    if (tipo === 'tela') vigiarConexao(id, call);
     call.on('close', () => { if (saindo[tipo].get(id) === call) saindo[tipo].delete(id); });
     call.on('error', () => {});
   }
 
-  function ajustarBitrate(call) {
+  function vigiarConexao(id, call) {
     const pc = call.peerConnection;
-    if (!pc) { setTimeout(() => ajustarBitrate(call), 300); return; }
-    const aplicar = () => aplicarBitrate(pc);
-    if (pc.connectionState === 'connected') aplicar();
-    pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'connected') aplicar(); });
+    if (!pc) { setTimeout(() => vigiarConexao(id, call), 300); return; }
+    const ok = () => { if (pc.connectionState === 'connected') aplicarNivel(id); };
+    ok();
+    pc.addEventListener('connectionstatechange', ok);
   }
 
-  async function aplicarBitrate(pc) {
+  // Ajusta o que vai para UMA pessoa: resolução, fps e bitrate conforme o tamanho que ela está vendo,
+  // ou desliga o codificador dela se não estiver assistindo.
+  const filasNivel = new Map();
+  function aplicarNivel(id) {
+    const fila = (filasNivel.get(id) || Promise.resolve()).then(() => aplicarNivelAgora(id)).catch(() => {});
+    filasNivel.set(id, fila);
+    return fila;
+  }
+  async function aplicarNivelAgora(id) {
+    const call = saindo.tela.get(id);
+    if (!call || !call.peerConnection || !meus.tela) return;
+    const p = pares.get(id);
+    const nivel = p ? p.nivelPedido : 'media';
     const q = QUAL[$('#qualidade').value];
-    for (const s of pc.getSenders()) {
+    const track = meus.tela.getVideoTracks()[0];
+    const alturaCap = (track && track.getSettings().height) || q.h;
+    for (const s of call.peerConnection.getSenders()) {
       if (!s.track || s.track.kind !== 'video') continue;
-      const p = s.getParameters();
-      if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      p.encodings[0].maxBitrate = q.br;
-      p.encodings[0].maxFramerate = q.fps;
-      try { await s.setParameters(p); } catch (e) { console.warn('bitrate', e); }
+      const prm = s.getParameters();
+      if (!prm.encodings || !prm.encodings.length) continue;
+      const e = prm.encodings[0];
+      if (nivel === 'pausa') e.active = false;
+      else {
+        const alvo = NIVEL[nivel](q);
+        e.active = true;
+        e.scaleResolutionDownBy = Math.max(1, alturaCap / alvo.h);
+        e.maxBitrate = alvo.br;
+        e.maxFramerate = alvo.fps;
+      }
+      try { await s.setParameters(prm); } catch (err) { console.warn('nivel', err); }
     }
   }
 
   function receberChamada(call) {
     const tipo = call.metadata && call.metadata.tipo;
     if (tipo !== 'tela' && tipo !== 'mic') { call.close(); return; }
-    call.answer();
+    call.answer(undefined, { sdpTransform: preferirH264 });
     call.on('stream', s => { if (tipo === 'tela') mostrarTela(call.peer, s, call); else tocarMic(call.peer, s, call); });
     call.on('close', () => { if (tipo === 'tela') removerTela(call.peer, call); else removerMic(call.peer, call); });
     call.on('error', () => {});
@@ -410,6 +778,7 @@
     if (meus.mic) {
       meus.mic.getTracks().forEach(t => t.stop());
       meus.mic = null;
+      pararFala(eu.id);
       for (const c of saindo.mic.values()) c.close();
       saindo.mic.clear();
       enviarTodos({ t: 'parou', tipo: 'mic' });
@@ -418,6 +787,7 @@
     }
     try {
       meus.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      vigiarFala(eu.id, meus.mic);
       for (const id of pares.keys()) enviarStream(id, 'mic');
       anunciarEstado();
     } catch (e) { aviso('Microfone bloqueado ou indisponível.'); }
@@ -425,88 +795,188 @@
 
   function anunciarEstado() {
     enviarTodos({ t: 'estado', tela: !!meus.tela, mic: !!meus.mic });
-    $('#btn-tela').textContent = meus.tela ? 'Parar de compartilhar' : 'Compartilhar tela';
-    $('#btn-tela').classList.toggle('ativo', !!meus.tela);
-    $('#btn-mic').textContent = meus.mic ? 'Microfone: ligado' : 'Microfone: desligado';
-    $('#btn-mic').classList.toggle('mic-on', !!meus.mic);
-    renderMembros();
+    atualizarBotoes();
+    renderPessoas();
+    atualizarStatusEnvio();
   }
 
-  // ---------- telas na grade ----------
-  function nomeDe(id) { return id === eu.id ? eu.nome + ' (você)' : (pares.get(id) ? pares.get(id).nome : 'Jogador'); }
+  function atualizarBotoes() {
+    const bt = $('#btn-tela'), bm = $('#btn-mic');
+    bt.innerHTML = ic(meus.tela ? 'telaOff' : 'tela');
+    bt.classList.toggle('ligado', !!meus.tela);
+    bt.setAttribute('aria-pressed', !!meus.tela);
+    if (podeCompartilhar) bt.dataset.dica = meus.tela ? 'Parar de transmitir' : 'Compartilhar tela';
+    bm.innerHTML = ic(meus.mic ? 'mic' : 'micOff');
+    bm.classList.toggle('ligado', !!meus.mic);
+    bm.setAttribute('aria-pressed', !!meus.mic);
+    bm.dataset.dica = meus.mic ? 'Desligar microfone' : 'Ligar microfone';
+  }
+
+  // ---------- palco: telas ----------
+  const observador = new IntersectionObserver(entradas => {
+    for (const e of entradas) { const t = tiles.get(e.target.dataset.pessoa); if (t) t.visivel = e.isIntersecting; }
+    recalcularNiveis();
+  });
+
+  function criarTile(id) {
+    const meu = id === eu.id;
+    const el = document.createElement('div');
+    el.className = 'tile';
+    el.dataset.pessoa = id;
+    el.tabIndex = 0;
+    el.style.viewTransitionName = 'tile-' + (++contTile);
+    el.innerHTML =
+      '<video autoplay playsinline></video>' +
+      '<span class="live pilula-live">AO VIVO</span>' +
+      '<div class="rotulo"><span class="nome"></span><span class="info"></span></div>' +
+      '<div class="acoes">' +
+        (meu ? '' : '<label title="Volume do jogo">' + ic('volume') + '<input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></label>' +
+                    '<button type="button" class="b-pausar" title="Parar de assistir">' + ic('olhoOff') + '</button>') +
+        '<button type="button" class="b-cheia" title="Tela cheia">' + ic('cheia') + '</button>' +
+      '</div>' +
+      '<div class="cobertura">' +
+        (meu ? '<b>Você está ao vivo</b><span>A sua prévia fica oculta para economizar o PC.</span><button type="button" class="b-previa">Mostrar prévia</button>'
+             : '<b class="cob-nome"></b><span>Você parou de assistir.</span><button type="button" class="b-assistir">Assistir</button>') +
+      '</div>';
+    const video = el.querySelector('video');
+    video.muted = meu;
+    const t = { el, video, call: null, pausado: false, nivelEnviado: null, visivel: true };
+    el.addEventListener('click', e => { if (!e.target.closest('button,label,input')) destacar(id); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === el) destacar(id); });
+    el.querySelector('.b-cheia').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {}); };
+    if (meu) {
+      el.querySelector('.b-previa').onclick = () => { $('#ver-previa').checked = true; aplicarPrevia(); };
+    } else {
+      el.querySelector('.cob-nome').textContent = nomeDe(id);
+      const vol = el.querySelector('input[type=range]');
+      vol.oninput = () => { video.volume = +vol.value; };
+      el.querySelector('.b-pausar').onclick = () => { t.pausado = true; el.classList.add('pausada'); recalcularNiveis(); };
+      el.querySelector('.b-assistir').onclick = () => { t.pausado = false; el.classList.remove('pausada'); recalcularNiveis(); };
+    }
+    tiles.set(id, t);
+    return t;
+  }
 
   function mostrarTela(id, stream, call) {
     let t = tiles.get(id);
-    if (!t) {
-      const el = document.createElement('figure');
-      el.className = 'tile';
-      const meu = id === eu.id;
-      el.innerHTML = '<video autoplay playsinline></video><figcaption><span class="nome"></span><span class="info"></span><span class="acoes">' +
-        (meu ? '' : '<input type="range" min="0" max="1" step="0.05" value="1" title="Volume do jogo dessa pessoa" aria-label="Volume">') +
-        '<button type="button" class="b-destaque">Destacar</button><button type="button" class="b-cheia">Tela cheia</button></span></figcaption>';
-      const video = el.querySelector('video');
-      video.muted = meu;
-      el.querySelector('.b-destaque').onclick = () => {
-        const ativo = !el.classList.contains('destaque');
-        for (const x of tiles.values()) x.el.classList.remove('destaque');
-        el.classList.toggle('destaque', ativo);
-        if (ativo) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      };
-      el.querySelector('.b-cheia').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {}); };
-      el.addEventListener('dblclick', () => el.querySelector('.b-cheia').click());
-      const vol = el.querySelector('input[type=range]');
-      if (vol) vol.oninput = () => { video.volume = +vol.value; };
-      $('#grade').appendChild(el);
-      t = { el, video, call: null };
-      tiles.set(id, t);
-    }
+    const nova = !t;
+    if (!t) t = criarTile(id);
     t.call = call;
-    t.el.querySelector('.nome').textContent = nomeDe(id);
-    if (t.video.srcObject !== stream) {
+    t.stream = stream;
+    t.el.querySelector('.nome').textContent = id === eu.id ? eu.nome + ' (você)' : nomeDe(id);
+    if (id === eu.id) aplicarPrevia();
+    else if (t.video.srcObject !== stream) {
       t.video.srcObject = stream;
-      t.video.play().catch(() => {
-        // navegador bloqueou som automático: toca mudo e oferece botão
+      // sem áudio na transmissão: toca mudo, assim o navegador nunca bloqueia
+      if (!stream.getAudioTracks().length) { t.video.muted = true; t.video.play().catch(() => {}); }
+      else t.video.play().catch(() => {
         t.video.muted = true; t.video.play().catch(() => {});
         if (!t.el.querySelector('.ativar-som')) {
           const b = document.createElement('button');
-          b.className = 'ativar-som'; b.textContent = 'Clique para ativar o som';
-          b.onclick = () => { t.video.muted = false; t.video.play(); b.remove(); };
+          b.className = 'ativar-som'; b.textContent = 'Ativar som do jogo';
+          b.onclick = ev => { ev.stopPropagation(); t.video.muted = false; t.video.play(); b.remove(); };
           t.el.appendChild(b);
         }
       });
     }
-    atualizarVazio();
+    if (nova) transicao(layout); else layout();
+  }
+
+  function aplicarPrevia() {
+    const t = tiles.get(eu.id);
+    if (!t) return;
+    const ver = $('#ver-previa').checked;
+    t.el.classList.toggle('sem-previa', !ver);
+    t.video.srcObject = ver ? t.stream : null;
+    if (ver) t.video.play().catch(() => {});
   }
 
   function removerTela(id, call) {
     const t = tiles.get(id);
     if (!t || (call && t.call && t.call !== call)) return;
+    observador.unobserve(t.el);
     t.video.srcObject = null;
-    t.el.remove();
     tiles.delete(id);
-    atualizarVazio();
+    if (destaqueId === id) destaqueId = null;
+    transicao(() => { t.el.remove(); layout(); });
   }
 
-  function tocarMic(id, stream, call) {
-    let a = audios.get(id);
-    if (!a) { const el = new Audio(); el.autoplay = true; a = { el, call: null }; audios.set(id, a); }
-    a.call = call;
-    if (a.el.srcObject !== stream) { a.el.srcObject = stream; a.el.play().catch(() => {}); }
+  function destacar(id) {
+    transicao(() => { destaqueId = destaqueId === id ? null : id; layout(); });
   }
 
-  function removerMic(id, call) {
-    const a = audios.get(id);
-    if (!a || (call && a.call && a.call !== call)) return;
-    a.el.srcObject = null;
-    audios.delete(id);
+  function layout() {
+    const cena = $('#cena');
+    if (destaqueId && !tiles.has(destaqueId)) destaqueId = null;
+    const foco = !!destaqueId && tiles.size > 1;
+    cena.classList.toggle('foco', foco);
+    for (const [id, t] of tiles) {
+      const alvo = (foco && id === destaqueId) ? $('#principal') : $('#grade');
+      if (t.el.parentNode !== alvo) alvo.appendChild(t.el);
+      if (!t.observado) { t.observado = true; observador.observe(t.el); }
+    }
+    $('#vazio').hidden = tiles.size > 0;
+    $('#btn-layout').classList.toggle('ativo', foco);
+    dimensionar();
+    recalcularNiveis();
   }
 
-  function atualizarVazio() { $('#vazio').hidden = tiles.size > 0; }
+  let layoutPendente = false;
+  function agendarLayout() {
+    if (layoutPendente) return;
+    layoutPendente = true;
+    requestAnimationFrame(() => { layoutPendente = false; dimensionar(); recalcularNiveis(); });
+  }
 
-  // resolução e fps de cada tela, para saber se a internet está aguentando
+  // Grade estilo chamada: acha o número de colunas que deixa cada tela 16:9 o maior possível.
+  function dimensionar() {
+    const g = $('#grade');
+    if ($('#cena').classList.contains('foco')) return;
+    const n = g.children.length;
+    if (!n) return;
+    const W = g.clientWidth, H = g.clientHeight, gap = 8;
+    let melhor = 0;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const w = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * 16 / 9);
+      if (w > melhor) melhor = w;
+    }
+    g.style.setProperty('--tw', Math.max(160, Math.floor(melhor)) + 'px');
+  }
+
+  // Cada espectador pede ao transmissor só a qualidade que consegue ver.
+  function nivelPara(t) {
+    if (document.hidden || t.pausado || !t.visivel) return 'pausa';
+    const fs = document.fullscreenElement;
+    if (fs) return fs === t.el ? 'alta' : 'pausa';
+    const hpx = t.el.clientHeight * (window.devicePixelRatio || 1);
+    return hpx >= 540 ? 'alta' : hpx >= 330 ? 'media' : 'baixa';
+  }
+  function recalcularNiveis() {
+    for (const [id, t] of tiles) {
+      if (id === eu.id) continue;
+      const n = nivelPara(t);
+      if (n === t.nivelEnviado) continue;
+      const p = pares.get(id);
+      if (p && p.conn.open) { p.conn.send({ t: 'nivel', nivel: n }); t.nivelEnviado = n; }
+    }
+  }
+  document.addEventListener('visibilitychange', () => { recalcularNiveis(); if (!document.hidden) zerarNaoLidas(); });
+  document.addEventListener('fullscreenchange', recalcularNiveis);
+
+  $('#btn-layout').onclick = () => {
+    if (destaqueId) { destacar(destaqueId); return; }
+    const primeiro = [...tiles.keys()].find(id => id !== eu.id) || [...tiles.keys()][0];
+    if (primeiro && tiles.size > 1) destacar(primeiro);
+    else aviso('O modo foco aparece quando há mais de uma tela.');
+  };
+
+  // resolução e fps de cada tela recebida
   const quadros = new WeakMap();
   setInterval(() => {
-    for (const t of tiles.values()) {
+    if (document.hidden) return;
+    for (const [id, t] of tiles) {
+      if (id === eu.id) continue;
       const v = t.video;
       if (!v.videoHeight) continue;
       let fps = '';
@@ -516,38 +986,532 @@
         quadros.set(v, total);
         if (antes != null) fps = ' · ' + Math.round((total - antes) / 2) + 'fps';
       }
-      t.el.querySelector('.info').textContent = v.videoWidth + '×' + v.videoHeight + fps;
+      t.el.querySelector('.info').textContent = v.videoHeight + 'p' + fps;
     }
   }, 2000);
 
-  function renderMembros() {
-    const box = $('#membros');
-    box.innerHTML = '';
-    const lista = [{ id: eu.id, nome: eu.nome + ' (você)', tela: !!meus.tela, mic: !!meus.mic }];
-    for (const [id, p] of pares) lista.push({ id, nome: p.nome, tela: p.tela, mic: p.mic });
-    for (const m of lista) {
-      const s = document.createElement('span');
-      s.className = 'chip';
-      const b = document.createElement('b'); b.textContent = m.nome; s.appendChild(b);
-      if (m.tela) { const x = document.createElement('span'); x.className = 'ao-vivo'; x.textContent = ' · ao vivo'; s.appendChild(x); }
-      if (m.mic) { const x = document.createElement('span'); x.className = 'falando'; x.textContent = ' · mic'; s.appendChild(x); }
-      box.appendChild(s);
+  // Diagnóstico do que você está enviando: codec, se usa a placa de vídeo e o que está limitando.
+  async function atualizarStatusEnvio() {
+    const box = $('#status-envio');
+    if (!meus.tela) { box.hidden = true; return; }
+    box.hidden = false;
+    let assistindo = 0, alt = 0, fps = 0, limite = 'none', impl = '', eficiente = null;
+    for (const [id, call] of saindo.tela) {
+      const p = pares.get(id);
+      if (p && p.nivelPedido !== 'pausa') assistindo++;
+      const pc = call.peerConnection;
+      if (!pc) continue;
+      try {
+        const st = await pc.getStats();
+        st.forEach(r => {
+          if (r.type !== 'outbound-rtp' || r.kind !== 'video' || !r.frameHeight) return;
+          alt = Math.max(alt, r.frameHeight);
+          fps = Math.max(fps, r.framesPerSecond || 0);
+          if (r.qualityLimitationReason && r.qualityLimitationReason !== 'none') limite = r.qualityLimitationReason;
+          if (r.encoderImplementation) impl = r.encoderImplementation;
+          if (typeof r.powerEfficientEncoder === 'boolean') eficiente = r.powerEfficientEncoder;
+        });
+      } catch (_) {}
     }
+    let html = '<span class="pilula-live">AO VIVO</span>';
+    if (!pares.size) html += '<span>esperando a galera</span>';
+    else if (!assistindo) html += '<span>ninguém assistindo agora · codificação pausada</span>';
+    else html += '<span>' + (alt ? alt + 'p ' + Math.round(fps) + 'fps · ' : '') + assistindo + ' assistindo</span>';
+    if (limite === 'cpu') html += '<span class="alerta">· seu PC está no limite, baixe a qualidade</span>';
+    else if (limite === 'bandwidth') html += '<span class="alerta">· internet no limite, baixe a qualidade</span>';
+    else if (eficiente === false && assistindo) html += '<span class="alerta" title="' + (impl || 'codificador por software') + '">· sem aceleração de vídeo</span>';
+    box.innerHTML = html;
+  }
+  setInterval(atualizarStatusEnvio, 3000);
+
+  // ---------- voz: quem está falando ----------
+  let actx = null;
+  function contextoAudio() {
+    if (!actx) { try { actx = new AudioContext(); } catch (_) { return null; } }
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx;
+  }
+  const falas = new Map(); // id -> { an, buf, src, ativo }
+  function vigiarFala(id, stream) {
+    const ctx = contextoAudio();
+    if (!ctx) return;
+    pararFala(id);
+    try {
+      const src = ctx.createMediaStreamSource(stream);
+      const an = ctx.createAnalyser();
+      an.fftSize = 512;
+      src.connect(an);
+      falas.set(id, { an, src, buf: new Uint8Array(an.fftSize), ativo: false });
+    } catch (_) {}
+  }
+  function pararFala(id) {
+    const f = falas.get(id);
+    if (!f) return;
+    try { f.src.disconnect(); } catch (_) {}
+    falas.delete(id);
+    marcarFala(id, false);
+  }
+  function marcarFala(id, on) {
+    document.querySelectorAll('[data-pessoa="' + id + '"]').forEach(el => el.classList.toggle('falando', on));
+  }
+  setInterval(() => {
+    if (document.hidden) return;
+    for (const [id, f] of falas) {
+      f.an.getByteTimeDomainData(f.buf);
+      let soma = 0;
+      for (let i = 0; i < f.buf.length; i++) { const v = (f.buf[i] - 128) / 128; soma += v * v; }
+      const on = Math.sqrt(soma / f.buf.length) > 0.035;
+      if (on !== f.ativo) { f.ativo = on; marcarFala(id, on); }
+    }
+  }, 150);
+
+  function tocarMic(id, stream, call) {
+    let a = audios.get(id);
+    if (!a) { const el = new Audio(); el.autoplay = true; a = { el, call: null }; audios.set(id, a); }
+    a.call = call;
+    if (a.el.srcObject !== stream) { a.el.srcObject = stream; a.el.play().catch(() => {}); vigiarFala(id, stream); }
+  }
+  function removerMic(id, call) {
+    const a = audios.get(id);
+    if (!a || (call && a.call && a.call !== call)) return;
+    a.el.srcObject = null;
+    audios.delete(id);
+    pararFala(id);
+  }
+
+  // ---------- pessoas ----------
+  function renderPessoas() {
+    const box = $('#aba-pessoas');
+    box.textContent = '';
+    const lista = [{ id: eu.id, nome: eu.nome, tela: !!meus.tela, mic: !!meus.mic, voce: true }];
+    for (const [id, p] of pares) lista.push({ id, nome: p.nome, tela: p.tela, mic: p.mic });
+    const grupos = [['AO VIVO', lista.filter(x => x.tela)], ['NA SALA', lista.filter(x => !x.tela)]];
+    for (const [titulo, itens] of grupos) {
+      if (!itens.length) continue;
+      const h = document.createElement('div');
+      h.className = 'grupo-titulo';
+      h.textContent = titulo + ' — ' + itens.length;
+      box.appendChild(h);
+      for (const m of itens) {
+        const li = document.createElement('div');
+        li.className = 'pessoa' + (m.tela && !m.voce ? ' clicavel' : '');
+        li.dataset.pessoa = m.id;
+        li.appendChild(avatarEl(m.nome, 'av-pessoa'));
+        const nm = document.createElement('span');
+        nm.className = 'nm';
+        nm.textContent = m.nome + (m.voce ? ' (você)' : '');
+        li.appendChild(nm);
+        li.insertAdjacentHTML('beforeend', ic(m.mic ? 'mic' : 'micOff'));
+        if (m.tela) li.insertAdjacentHTML('beforeend', '<span class="pilula-live">AO VIVO</span>');
+        if (m.tela && !m.voce) li.onclick = () => { if (tiles.has(m.id) && destaqueId !== m.id) destacar(m.id); if (innerWidth <= 900) definirChat(false); };
+        box.appendChild(li);
+      }
+    }
+    $('#qtd-pessoas').textContent = lista.length;
+    for (const [id, f] of falas) if (f.ativo) marcarFala(id, true);
+  }
+
+  // ---------- chat ----------
+  const msgs = new Map();
+  const caixa = $('#mensagens');
+  let respondendo = null, naoLidas = 0, ultimoDigitandoEnviado = 0;
+  const digitando = new Map();
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  function formatar(texto) {
+    const guardados = [];
+    const guarda = html => '\u0001' + (guardados.push(html) - 1) + '\u0001';
+    let s = String(texto).replace(/[\u0000\u0001]/g, '');
+    s = s.replace(/```(?:[a-z0-9]*\n)?([\s\S]*?)```/gi, (_, c) => guarda('<pre><code>' + esc(c.replace(/^\n+|\n+$/g, '')) + '</code></pre>'));
+    s = s.replace(/`([^`\n]+)`/g, (_, c) => guarda('<code>' + esc(c) + '</code>'));
+    s = s.replace(/https?:\/\/[^\s<>"]+[^\s<>".,:;'")\]!?]/g, u => guarda('<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>'));
+    s = esc(s)
+      .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler" tabindex="0">$1</span>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/__(.+?)__/g, '<u>$1</u>')
+      .replace(/~~(.+?)~~/g, '<s>$1</s>')
+      .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, '$1<em>$2</em>')
+      .replace(/(^|[^_\w])_(?!\s)([^_\n]+?)_(?!\w)/g, '$1<em>$2</em>')
+      .replace(/(^|\s)@([\p{L}\p{N}_.-]{1,20})/gu, '$1<span class="mencao">@$2</span>')
+      .replace(/\n/g, '<br>');
+    return s.replace(/\u0001(\d+)\u0001/g, (_, i) => guardados[+i]);
+  }
+  const soEmoji = t => t.length <= 30 && /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s)+$/u.test(t.trim());
+  function mencionaMe(texto) {
+    const primeiro = eu.nome.split(' ')[0].toLowerCase();
+    const t = String(texto || '').toLowerCase();
+    return t.includes('@' + primeiro) || t.includes('@todos') || t.includes('@everyone');
+  }
+
+  function criarElMsg(m) {
+    const el = document.createElement('div');
+    el.className = 'msg';
+    el.dataset.id = m.id; el.dataset.de = m.de; el.dataset.ts = m.ts;
+    if (m.resp) {
+      const r = document.createElement('div');
+      r.className = 'resp-linha';
+      const b = document.createElement('b'); b.textContent = '@' + m.resp.nome;
+      const sp = document.createElement('span'); sp.textContent = m.resp.trecho;
+      r.append(b, sp);
+      r.onclick = () => irPara(m.resp.id);
+      el.appendChild(r);
+    }
+    const av = avatarEl(m.nome, 'av-msg');
+    const hl = document.createElement('time'); hl.className = 'hora-lateral'; hl.textContent = hora(m.ts);
+    const corpo = document.createElement('div'); corpo.className = 'corpo';
+    const cab = document.createElement('div'); cab.className = 'cab';
+    const au = document.createElement('span'); au.className = 'autor'; au.textContent = m.nome; au.style.color = cor(m.nome);
+    const tm = document.createElement('time'); tm.textContent = dataHora(m.ts); tm.title = new Date(m.ts).toLocaleString('pt-BR');
+    cab.append(au, tm);
+    corpo.appendChild(cab);
+    if (m.texto) {
+      const tx = document.createElement('div');
+      tx.className = 'txt' + (soEmoji(m.texto) ? ' jumbo' : '');
+      tx.innerHTML = formatar(m.texto);
+      corpo.appendChild(tx);
+    }
+    if (m.imgUrl) {
+      const im = new Image();
+      im.className = 'anexo'; im.src = m.imgUrl; im.alt = 'Imagem enviada por ' + m.nome; im.decoding = 'async';
+      im.onclick = () => abrirLightbox(m.imgUrl);
+      im.onload = () => { if (perto) rolarFim(); };
+      corpo.appendChild(im);
+    } else if (m.temImg) {
+      const n = document.createElement('div'); n.className = 'nota'; n.textContent = 'enviou uma imagem antes de você entrar';
+      corpo.appendChild(n);
+    }
+    const rc = document.createElement('div'); rc.className = 'reacoes';
+    corpo.appendChild(rc);
+    const fe = document.createElement('div'); fe.className = 'ferramentas';
+    for (const e of ['👍', '😂', '🔥', '❤️']) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.title = 'Reagir com ' + e;
+      b.onclick = () => alternarReacao(m, e);
+      fe.appendChild(b);
+    }
+    const br = document.createElement('button'); br.type = 'button'; br.title = 'Responder'; br.innerHTML = ic('responder');
+    br.onclick = () => iniciarResposta(m);
+    fe.appendChild(br);
+    el.append(av, hl, corpo, fe);
+    if (m.de !== eu.id && mencionaMe(m.texto)) el.classList.add('mencionado');
+    m.el = el;
+    renderReacoes(m);
+    return el;
+  }
+
+  let perto = true;
+  caixa.addEventListener('scroll', () => {
+    perto = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 80;
+    if (perto) $('#novas').hidden = true;
+  }, { passive: true });
+  function rolarFim() { caixa.scrollTop = caixa.scrollHeight; $('#novas').hidden = true; perto = true; }
+  $('#novas').onclick = rolarFim;
+
+  function ajustarGrupo(el) {
+    if (!el || !el.classList || !el.classList.contains('msg')) return;
+    const prev = el.previousElementSibling;
+    const continua = !!prev && prev.classList.contains('msg') && prev.dataset.de === el.dataset.de &&
+      (el.dataset.ts - prev.dataset.ts) < 7 * 60000 && !el.querySelector('.resp-linha');
+    el.classList.toggle('continua', continua);
+  }
+
+  function inserirNoChat(el) {
+    const ts = +el.dataset.ts;
+    const ancora = $('#novas');
+    let ref = ancora;
+    let ant = ancora.previousElementSibling;
+    while (ant && ant.dataset && ant.dataset.ts && +ant.dataset.ts > ts) { ref = ant; ant = ant.previousElementSibling; }
+    caixa.insertBefore(el, ref);
+    ajustarGrupo(el);
+    ajustarGrupo(el.nextElementSibling);
+    // limita o histórico na tela
+    const todas = caixa.querySelectorAll('.msg,.msg-sistema');
+    if (todas.length > 400) {
+      const velha = todas[0];
+      const m = msgs.get(velha.dataset.id);
+      if (m) { if (m.imgUrl) URL.revokeObjectURL(m.imgUrl); msgs.delete(m.id); }
+      velha.remove();
+      ajustarGrupo(caixa.querySelector('.msg'));
+    }
+  }
+
+  function adicionarMsg(m, minha, doHistorico) {
+    if (msgs.has(m.id)) return;
+    m.reacoes = m.reacoes || new Map();
+    msgs.set(m.id, m);
+    const estavaPerto = perto;
+    inserirNoChat(criarElMsg(m));
+    if (minha || estavaPerto) rolarFim();
+    else if (!doHistorico) $('#novas').hidden = false;
+    if (!minha && !doHistorico) {
+      const vendo = chatVisivel() && !document.hidden;
+      if (!vendo) { naoLidas++; atualizarBadge(); }
+      if (mencionaMe(m.texto) && (!vendo || !estavaPerto)) bip();
+    }
+  }
+
+  function sistema(tipo, html, nome) {
+    const el = document.createElement('div');
+    el.className = 'msg-sistema ' + tipo;
+    el.dataset.ts = Date.now();
+    el.innerHTML = ic(tipo === 'saiu' ? 'setaVolta' : tipo === 'live' ? 'tela' : 'seta') + '<span>' + html + ' <time>' + dataHora(Date.now()) + '</time></span>';
+    if (nome) el.querySelector('b').textContent = nome;
+    const estavaPerto = perto;
+    inserirNoChat(el);
+    if (estavaPerto) rolarFim();
+  }
+
+  function enviarMsg(texto, img) {
+    const m = { id: uid(), de: eu.id, nome: eu.nome, texto: texto || '', ts: Date.now(), resp: respondendo };
+    const pacote = { id: m.id, nome: m.nome, texto: m.texto, ts: m.ts, resp: m.resp };
+    if (img) { pacote.img = img; m.imgUrl = URL.createObjectURL(new Blob([img], { type: 'image/jpeg' })); }
+    adicionarMsg(m, true);
+    enviarTodos({ t: 'msg', m: pacote });
+    cancelarResposta();
+  }
+
+  function receberMsg(d, de, doHistorico) {
+    if (!d || typeof d !== 'object' || typeof d.id !== 'string' || d.id.length > 64 || msgs.has(d.id)) return;
+    const autor = de || (typeof d.de === 'string' ? d.de : '');
+    const m = {
+      id: d.id,
+      de: autor,
+      nome: de ? nomeDe(de) : String(d.nome || 'Alguém').slice(0, 20),
+      texto: typeof d.texto === 'string' ? d.texto.slice(0, 2000) : '',
+      ts: Number.isFinite(d.ts) ? Math.min(d.ts, Date.now() + 5000) : Date.now(),
+      resp: null,
+      temImg: !!d.temImg
+    };
+    if (d.resp && typeof d.resp === 'object' && typeof d.resp.id === 'string') {
+      m.resp = { id: d.resp.id.slice(0, 64), nome: String(d.resp.nome || '').slice(0, 20), trecho: String(d.resp.trecho || '').slice(0, 100) };
+    }
+    if (d.img && (d.img instanceof ArrayBuffer || ArrayBuffer.isView(d.img)) && d.img.byteLength < 3500000) {
+      m.imgUrl = URL.createObjectURL(new Blob([d.img], { type: 'image/jpeg' }));
+    }
+    if (Array.isArray(d.reacoes)) {
+      m.reacoes = new Map();
+      for (const [emoji, quem] of d.reacoes) {
+        if (typeof emoji !== 'string' || emoji.length > 8 || !Array.isArray(quem)) continue;
+        m.reacoes.set(emoji, new Map(quem.slice(0, 50).map(([i, n]) => [String(i), String(n).slice(0, 20)])));
+      }
+    }
+    if (!m.texto && !m.imgUrl && !m.temImg) return;
+    if (de) { digitando.delete(de); renderDigitando(); }
+    adicionarMsg(m, false, doHistorico);
+  }
+
+  function exportarHistorico() {
+    const lista = [...msgs.values()].sort((a, b) => a.ts - b.ts).slice(-150);
+    return lista.map(m => ({
+      id: m.id, de: m.de, nome: m.nome, texto: m.texto, ts: m.ts, resp: m.resp,
+      temImg: !!(m.imgUrl || m.temImg),
+      reacoes: [...m.reacoes].map(([e, quem]) => [e, [...quem]])
+    }));
+  }
+
+  function renderReacoes(m) {
+    const rc = m.el && m.el.querySelector('.reacoes');
+    if (!rc) return;
+    rc.textContent = '';
+    for (const [emoji, quem] of m.reacoes) {
+      if (!quem.size) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'reacao' + (quem.has(eu.id) ? ' minha' : '');
+      b.title = [...quem.values()].join(', ');
+      b.textContent = emoji + ' ' + quem.size;
+      b.onclick = () => alternarReacao(m, emoji);
+      rc.appendChild(b);
+    }
+  }
+  function aplicarReacao(m, emoji, quem, nome, on) {
+    let s = m.reacoes.get(emoji);
+    if (!s) { s = new Map(); m.reacoes.set(emoji, s); }
+    if (on) s.set(quem, nome); else s.delete(quem);
+    if (!s.size) m.reacoes.delete(emoji);
+    renderReacoes(m);
+  }
+  function alternarReacao(m, emoji) {
+    const on = !(m.reacoes.get(emoji) && m.reacoes.get(emoji).has(eu.id));
+    aplicarReacao(m, emoji, eu.id, eu.nome, on);
+    enviarTodos({ t: 'reacao', id: m.id, emoji, on });
+  }
+
+  function iniciarResposta(m) {
+    respondendo = { id: m.id, nome: m.nome, trecho: (m.texto || 'imagem').replace(/\s+/g, ' ').slice(0, 80) };
+    const r = $('#respondendo');
+    r.querySelector('b').textContent = m.nome;
+    r.hidden = false;
+    $('#texto').focus();
+  }
+  function cancelarResposta() { respondendo = null; $('#respondendo').hidden = true; }
+  $('#respondendo button').onclick = cancelarResposta;
+
+  function irPara(id) {
+    const m = msgs.get(id);
+    if (!m || !m.el) { aviso('Essa mensagem não está mais no histórico.'); return; }
+    m.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    m.el.classList.remove('piscar'); void m.el.offsetWidth; m.el.classList.add('piscar');
+  }
+
+  caixa.addEventListener('click', e => {
+    const sp = e.target.closest('.spoiler');
+    if (sp) sp.classList.add('visto');
+  });
+
+  // digitando…
+  function mostrarDigitando(id) {
+    clearTimeout(digitando.get(id));
+    digitando.set(id, setTimeout(() => { digitando.delete(id); renderDigitando(); }, 4000));
+    renderDigitando();
+  }
+  function renderDigitando() {
+    const box = $('#digitando');
+    const nomes = [...digitando.keys()].map(nomeDe);
+    if (!nomes.length) { box.textContent = ''; return; }
+    box.innerHTML = '<span class="pontos"><i></i><i></i><i></i></span><span></span>';
+    const sp = box.lastElementChild;
+    if (nomes.length === 1) sp.innerHTML = '<b></b> está digitando…';
+    else if (nomes.length === 2) sp.innerHTML = '<b></b> e <b></b> estão digitando…';
+    else { sp.textContent = 'Várias pessoas estão digitando…'; return; }
+    sp.querySelectorAll('b').forEach((b, i) => { b.textContent = nomes[i]; });
+  }
+
+  // caixa de texto
+  const ta = $('#texto');
+  function autoAltura() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 220) + 'px'; }
+  ta.addEventListener('input', () => {
+    autoAltura();
+    if (ta.value.trim() && Date.now() - ultimoDigitandoEnviado > 2500) { ultimoDigitandoEnviado = Date.now(); enviarTodos({ t: 'digitando' }); }
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviarTexto(); }
+    else if (e.key === 'Escape') { cancelarResposta(); $('#picker').hidden = true; }
+  });
+  $('#form-chat').addEventListener('submit', e => { e.preventDefault(); enviarTexto(); });
+  function enviarTexto() {
+    const t = ta.value.trim();
+    if (!t) return;
+    enviarMsg(t.slice(0, 2000));
+    ta.value = '';
+    autoAltura();
+    ultimoDigitandoEnviado = 0;
+  }
+
+  // imagens: redimensiona antes de mandar para não pesar
+  async function enviarImagem(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+      const buf = await blob.arrayBuffer();
+      if (buf.byteLength > 3000000) { aviso('Imagem grande demais.'); return; }
+      enviarMsg(ta.value.trim().slice(0, 2000), buf);
+      ta.value = ''; autoAltura();
+    } catch (_) { aviso('Não deu para ler essa imagem.'); }
+  }
+  $('#btn-anexo').onclick = () => $('#arquivo').click();
+  $('#arquivo').onchange = e => { enviarImagem(e.target.files[0]); e.target.value = ''; };
+  ta.addEventListener('paste', e => {
+    const f = [...(e.clipboardData ? e.clipboardData.files : [])].find(x => x.type.startsWith('image/'));
+    if (f) { e.preventDefault(); enviarImagem(f); }
+  });
+  const abaChat = $('#aba-chat');
+  abaChat.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); abaChat.classList.add('arrastando'); } });
+  abaChat.addEventListener('dragleave', e => { if (!abaChat.contains(e.relatedTarget)) abaChat.classList.remove('arrastando'); });
+  abaChat.addEventListener('drop', e => {
+    e.preventDefault(); abaChat.classList.remove('arrastando');
+    const f = [...e.dataTransfer.files].find(x => x.type.startsWith('image/'));
+    if (f) enviarImagem(f);
+  });
+
+  // emojis
+  const EMOJIS = '😀 😂 🤣 😅 😊 😍 😎 🤔 😮 😢 😭 😡 🥶 🥵 😴 🤡 💀 👻 👍 👎 👏 🙏 💪 🤝 🔥 ❤️ 💯 ✨ 🎉 🏆 🎮 🕹️ 🎯 ⚔️ 🛡️ 🔫 💣 🧠 👀 🫡 🤯 🥲 😬 🙃 😈 🤑 🍕 🍺'.split(' ');
+  const picker = $('#picker');
+  for (const e of EMOJIS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = e;
+    b.onclick = () => {
+      const i = ta.selectionStart ?? ta.value.length, f = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, i) + e + ta.value.slice(f);
+      ta.focus(); ta.selectionStart = ta.selectionEnd = i + e.length;
+      autoAltura();
+    };
+    picker.appendChild(b);
+  }
+  $('#btn-emoji').onclick = e => { e.stopPropagation(); picker.hidden = !picker.hidden; };
+
+  // lightbox
+  function abrirLightbox(url) { const lb = $('#lightbox'); lb.querySelector('img').src = url; lb.hidden = false; }
+  $('#lightbox').onclick = () => { $('#lightbox').hidden = true; };
+
+  // painel lateral, abas e não lidas
+  let abaAtual = 'chat';
+  document.querySelectorAll('.abas [data-aba]').forEach(b => b.onclick = () => {
+    abaAtual = b.dataset.aba;
+    document.querySelectorAll('.abas [data-aba]').forEach(x => x.classList.toggle('ativa', x === b));
+    $('#aba-chat').hidden = abaAtual !== 'chat';
+    $('#aba-pessoas').hidden = abaAtual !== 'pessoas';
+    if (abaAtual === 'chat') zerarNaoLidas();
+  });
+  function chatVisivel() { return !$('#app').classList.contains('sem-chat') && abaAtual === 'chat'; }
+  function definirChat(on) {
+    $('#app').classList.toggle('sem-chat', !on);
+    $('#btn-chat').classList.toggle('ativo', on);
+    if (on && abaAtual === 'chat') { zerarNaoLidas(); rolarFim(); }
+  }
+  $('#btn-chat').onclick = () => definirChat($('#app').classList.contains('sem-chat'));
+  $('#btn-fechar-chat').onclick = () => definirChat(false);
+  function atualizarBadge() {
+    const b = $('#badge-chat');
+    b.hidden = !naoLidas;
+    b.textContent = naoLidas > 99 ? '99+' : naoLidas;
+    document.title = (naoLidas ? '(' + naoLidas + ') ' : '') + codigo + ' · Sala da Galera';
+  }
+  function zerarNaoLidas() { if (chatVisivel() && !document.hidden) { naoLidas = 0; atualizarBadge(); } }
+
+  function bip() {
+    const ctx = contextoAudio();
+    if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.frequency.setValueAtTime(740, t); o.frequency.setValueAtTime(988, t + .09);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .32);
   }
 
   // ---------- botões ----------
   $('#btn-tela').onclick = alternarTela;
+  $('#btn-vazio-tela').onclick = alternarTela;
   $('#btn-mic').onclick = alternarMic;
+  $('#btn-config').onclick = e => {
+    e.stopPropagation();
+    const p = $('#pop-config');
+    p.hidden = !p.hidden;
+    $('#btn-config').setAttribute('aria-expanded', !p.hidden);
+  };
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.pop-wrap')) $('#pop-config').hidden = true;
+    if (!e.target.closest('#picker,#btn-emoji')) picker.hidden = true;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $('#lightbox').hidden = true; $('#pop-config').hidden = true; picker.hidden = true; }
+  });
+  $('#ver-previa').onchange = aplicarPrevia;
   $('#qualidade').onchange = () => {
     if (!meus.tela) return;
     const q = QUAL[$('#qualidade').value];
     const v = meus.tela.getVideoTracks()[0];
-    if (v) v.applyConstraints({ height: { ideal: q.h }, frameRate: { ideal: q.fps, max: q.fps } }).catch(() => {});
-    for (const c of saindo.tela.values()) if (c.peerConnection) aplicarBitrate(c.peerConnection);
+    const fim = () => { for (const id of saindo.tela.keys()) aplicarNivel(id); };
+    if (v) v.applyConstraints({ height: { ideal: q.h }, frameRate: { ideal: q.fps, max: q.fps } }).then(fim, fim);
+    else fim();
   };
-  $('#btn-link').onclick = async () => {
+  $('#btn-convidar').onclick = async () => {
     const url = location.origin + location.pathname + '?sala=' + encodeURIComponent(codigo);
-    try { await navigator.clipboard.writeText(url); aviso('Link copiado. Mande para a galera.'); }
+    try { await navigator.clipboard.writeText(url); aviso('Link de convite copiado.'); }
     catch (_) { prompt('Copie o link:', url); }
   };
   $('#btn-sair').onclick = () => { sair(); location.href = location.pathname + '?sala=' + encodeURIComponent(codigo); };
@@ -560,13 +1524,6 @@
     for (const s of Object.values(meus)) if (s) s.getTracks().forEach(t => t.stop());
     try { registro && registro.destroy(); } catch (_) {}
     try { peer && peer.destroy(); } catch (_) {}
-  }
-
-  function aviso(txt) {
-    const d = document.createElement('div');
-    d.className = 'aviso'; d.textContent = txt;
-    $('#avisos').appendChild(d);
-    setTimeout(() => d.remove(), 4500);
   }
 })();
 </script>
