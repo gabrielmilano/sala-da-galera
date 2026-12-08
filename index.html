@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sala da Galera</title>
+<style>
+  :root{--bg:#0d0e12;--card:#171921;--borda:#2a2d39;--txt:#ebebf0;--sub:#9a9cab;--azul:#4f6bff;--verde:#2fbf71;--verm:#e5484d}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button,input,select{font:inherit;color:inherit}
+  .btn{background:var(--card);border:1px solid var(--borda);padding:.55rem .95rem;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#454a5c}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ativo{background:var(--azul);border-color:var(--azul)}
+  .btn.mic-on{background:var(--verde);border-color:var(--verde);color:#08130d}
+  .btn.sair{border-color:#5a2a2d;color:#ff9a9d}
+
+  /* entrada */
+  #entrada{min-height:100%;display:grid;place-items:center;padding:24px}
+  .cartao{width:100%;max-width:400px;background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:28px}
+  .cartao h1{margin:0 0 6px;font-size:1.6rem}
+  .cartao p{margin:0 0 20px;color:var(--sub)}
+  .cartao label{display:block;margin-bottom:14px;font-size:.9rem;color:var(--sub)}
+  .cartao input{display:block;width:100%;margin-top:6px;padding:.7rem .8rem;background:var(--bg);border:1px solid var(--borda);border-radius:8px}
+  .cartao input:focus{outline:2px solid var(--azul);outline-offset:1px}
+  .cartao .btn{width:100%;background:var(--azul);border-color:var(--azul);padding:.75rem;font-weight:600}
+  .cartao small{display:block;margin-top:14px;color:var(--sub)}
+
+  /* sala */
+  #sala{display:flex;flex-direction:column;min-height:100%}
+  header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:rgba(13,14,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--borda)}
+  header h2{margin:0 10px 0 4px;font-size:1rem}
+  header h2 span{color:var(--sub);font-weight:400}
+  header .esp{flex:1}
+  header select{background:var(--card);border:1px solid var(--borda);border-radius:8px;padding:.5rem}
+  header .chk{display:flex;gap:6px;align-items:center;color:var(--sub);font-size:.88rem;cursor:pointer}
+  #membros{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+  .chip{font-size:.82rem;background:var(--card);border:1px solid var(--borda);border-radius:99px;padding:3px 10px;color:var(--sub)}
+  .chip b{color:var(--txt);font-weight:600}
+  .chip .ao-vivo{color:#ff6b6f}
+  .chip .falando{color:var(--verde)}
+
+  #grade{flex:1;display:grid;gap:10px;padding:10px 12px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-content:start}
+  .tile{position:relative;margin:0;background:#000;border:1px solid var(--borda);border-radius:10px;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 120px)}
+  .tile.destaque{grid-column:1/-1;order:-1}
+  .tile video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+  .tile figcaption{position:absolute;inset:auto 0 0 0;display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.88rem}
+  .tile .nome{font-weight:600}
+  .tile .info{color:#b9bbc8;font-size:.78rem}
+  .tile .acoes{margin-left:auto;display:flex;gap:6px;align-items:center;opacity:.35;transition:opacity .15s}
+  .tile:hover .acoes,.tile:focus-within .acoes{opacity:1}
+  .tile .acoes button{background:rgba(255,255,255,.12);border:0;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.8rem}
+  .tile .acoes input[type=range]{width:80px;accent-color:var(--azul)}
+  .tile .ativar-som{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:var(--azul);border:0;border-radius:8px;padding:.6rem 1rem;cursor:pointer;font-weight:600}
+  #vazio{grid-column:1/-1;text-align:center;color:var(--sub);padding:60px 20px;border:1px dashed var(--borda);border-radius:12px}
+  #vazio strong{display:block;color:var(--txt);font-size:1.05rem;margin-bottom:6px}
+
+  #avisos{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:20}
+  .aviso{background:var(--card);border:1px solid var(--borda);border-radius:8px;padding:.6rem .9rem;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:320px;font-size:.9rem}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<main id="entrada">
+  <form class="cartao" id="form-entrar">
+    <h1>Sala da Galera</h1>
+    <p>Cada um compartilha a tela do jogo e todo mundo assiste ao mesmo tempo. Sem conta, sem instalar nada.</p>
+    <label>Seu nome
+      <input id="nome" maxlength="20" required autocomplete="nickname">
+    </label>
+    <label>Código da sala
+      <input id="codigo" maxlength="30" required placeholder="ex.: galera-do-gabriel" autocomplete="off">
+    </label>
+    <button class="btn" id="btn-entrar">Entrar na sala</button>
+    <small>Todo mundo usa o mesmo código. Funciona melhor no Chrome ou Edge do computador.</small>
+  </form>
+</main>
+
+<section id="sala" hidden>
+  <header>
+    <h2>Sala <span id="nome-sala"></span></h2>
+    <button class="btn" id="btn-tela">Compartilhar tela</button>
+    <button class="btn" id="btn-mic">Microfone: desligado</button>
+    <select id="qualidade" title="Qualidade da sua transmissão">
+      <option value="480p30">480p · internet fraca</option>
+      <option value="720p30" selected>720p 30fps</option>
+      <option value="720p60">720p 60fps</option>
+      <option value="1080p30">1080p 30fps</option>
+      <option value="1080p60">1080p 60fps</option>
+    </select>
+    <label class="chk" title="Manda o som do PC junto. Use fone para não dar eco. Se estiverem conversando por outro app, deixe desligado.">
+      <input type="checkbox" id="som-jogo"> enviar som do jogo
+    </label>
+    <span class="esp"></span>
+    <button class="btn" id="btn-link">Copiar link</button>
+    <button class="btn sair" id="btn-sair">Sair</button>
+  </header>
+  <div id="membros"></div>
+  <div id="grade">
+    <div id="vazio"><strong>Ninguém transmitindo ainda</strong>Clique em "Compartilhar tela" e escolha a janela do jogo.</div>
+  </div>
+</section>
+
+<div id="avisos" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const ICE = { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+  ]};
+  const PREFIXO = 'saladagalera-v1-';
+  const QUAL = {
+    '480p30':  { h: 480,  fps: 30, br: 1200000 },
+    '720p30':  { h: 720,  fps: 30, br: 2500000 },
+    '720p60':  { h: 720,  fps: 60, br: 3500000 },
+    '1080p30': { h: 1080, fps: 30, br: 4000000 },
+    '1080p60': { h: 1080, fps: 60, br: 6000000 }
+  };
+
+  const eu = { id: null, nome: '' };
+  let peer = null, registro = null, connRegistro = null, ultimoRegistro = 0, registroAgendado = false;
+  let codigo = '', idRegistro = '', saiu = false;
+  const pares = new Map();        // id -> { nome, conn, visto, tela, mic }
+  const pendentes = new Set();
+  const registrados = new Map();  // (só quem é o registro) id -> { conn, nome, visto }
+  const meus = { tela: null, mic: null };
+  const saindo = { tela: new Map(), mic: new Map() };
+  const tiles = new Map();        // id -> { el, video, call }
+  const audios = new Map();       // id -> { el, call }
+
+  // ---------- entrada ----------
+  const params = new URLSearchParams(location.search);
+  $('#nome').value = localStorage.getItem('sg-nome') || '';
+  if (params.get('sala')) $('#codigo').value = params.get('sala');
+  (($('#nome').value && $('#codigo').value) ? $('#btn-entrar') : ($('#nome').value ? $('#codigo') : $('#nome'))).focus();
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    $('#btn-tela').disabled = true;
+    $('#btn-tela').title = 'Este aparelho só assiste (compartilhar tela só no computador)';
+  }
+
+  $('#form-entrar').addEventListener('submit', e => {
+    e.preventDefault();
+    eu.nome = $('#nome').value.trim().slice(0, 20) || 'Jogador';
+    codigo = $('#codigo').value.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    if (!codigo) { aviso('Use letras, números ou hífen no código.'); return; }
+    if (typeof Peer === 'undefined') { aviso('Não carregou a biblioteca de conexão. Recarregue a página.'); return; }
+    localStorage.setItem('sg-nome', eu.nome);
+    try { history.replaceState(null, '', '?sala=' + encodeURIComponent(codigo)); } catch (_) { /* aberto como arquivo local */ }
+    idRegistro = PREFIXO + codigo;
+    $('#btn-entrar').disabled = true;
+    $('#btn-entrar').textContent = 'Conectando…';
+    iniciar();
+  });
+
+  function iniciar() {
+    peer = new Peer({ config: ICE, debug: 1 });
+    peer.on('open', id => {
+      if (eu.id) return; // reconexão
+      eu.id = id;
+      $('#entrada').hidden = true;
+      $('#sala').hidden = false;
+      $('#nome-sala').textContent = codigo;
+      document.title = 'Sala ' + codigo + ' · Sala da Galera';
+      renderMembros();
+      tentarRegistro();
+      setInterval(batimento, 4000);
+    });
+    peer.on('connection', aceitarConexao);
+    peer.on('call', receberChamada);
+    peer.on('disconnected', () => { if (!saiu && !peer.destroyed) setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 1500); });
+    peer.on('error', err => {
+      if (err.type === 'peer-unavailable') {
+        if (String(err.message || '').includes(idRegistro)) { connRegistro = null; agendarRegistro(); }
+        return;
+      }
+      console.warn('peer', err.type, err);
+      if (!eu.id) {
+        aviso('Não deu para conectar (' + err.type + '). Tente de novo.');
+        $('#btn-entrar').disabled = false;
+        $('#btn-entrar').textContent = 'Entrar na sala';
+        try { peer.destroy(); } catch (_) {}
+      } else if (err.type === 'network' || err.type === 'server-error') {
+        aviso('Conexão com o servidor oscilou. Tentando de novo…');
+      }
+    });
+  }
+
+  // ---------- registro da sala (quem chegar primeiro guarda a lista) ----------
+  function tentarRegistro() {
+    // registroAgendado continua true enquanto a tentativa está em andamento
+    if (registro || saiu) { registroAgendado = false; return; }
+    const r = new Peer(idRegistro, { config: ICE, debug: 1 });
+    let aberto = false;
+    r.on('open', () => { aberto = true; registro = r; connRegistro = null; registroAgendado = false; });
+    r.on('connection', c => {
+      c.on('data', d => {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'oi') {
+          registrados.set(c.peer, { conn: c, nome: String(d.nome || '').slice(0, 20), visto: Date.now() });
+          const membros = [{ id: eu.id, nome: eu.nome }];
+          for (const [id, x] of registrados) if (id !== c.peer) membros.push({ id, nome: x.nome });
+          c.send({ t: 'lista', membros });
+        } else if (d.t === 'ping') {
+          const x = registrados.get(c.peer); if (x) x.visto = Date.now();
+          c.send({ t: 'pong' });
+        }
+      });
+      c.on('close', () => { const x = registrados.get(c.peer); if (x && x.conn === c) registrados.delete(c.peer); });
+    });
+    r.on('disconnected', () => { if (!saiu && !r.destroyed) setTimeout(() => { if (!r.destroyed) r.reconnect(); }, 1500); });
+    r.on('error', err => {
+      if (aberto) return;
+      r.destroy();
+      registroAgendado = false;
+      if (err.type === 'unavailable-id') conectarRegistro();
+      else agendarRegistro(3000);
+    });
+  }
+
+  function conectarRegistro() {
+    if (saiu) return;
+    const c = peer.connect(idRegistro, { reliable: true, metadata: { tipo: 'registro' } });
+    if (!c) { agendarRegistro(3000); return; }
+    connRegistro = c; ultimoRegistro = Date.now();
+    c.on('open', () => c.send({ t: 'oi', nome: eu.nome }));
+    c.on('data', d => {
+      ultimoRegistro = Date.now();
+      if (d && d.t === 'lista' && Array.isArray(d.membros)) {
+        for (const m of d.membros) if (m.id && m.id !== eu.id && !pares.has(m.id) && !pendentes.has(m.id)) conectarPar(m.id);
+      }
+    });
+    c.on('close', () => { if (connRegistro === c) { connRegistro = null; agendarRegistro(); } });
+  }
+
+  function agendarRegistro(base = 500) {
+    if (saiu || registro || registroAgendado) return;
+    registroAgendado = true;
+    setTimeout(tentarRegistro, base + Math.random() * 2500);
+  }
+
+  // ---------- conexões entre os jogadores ----------
+  function conectarPar(id) {
+    pendentes.add(id);
+    const c = peer.connect(id, { reliable: true, metadata: { tipo: 'membro' } });
+    if (!c) return;
+    c._saida = true;
+    prepararConexao(c);
+    setTimeout(() => pendentes.delete(id), 15000);
+  }
+
+  function aceitarConexao(c) {
+    if (!c.metadata || c.metadata.tipo !== 'membro') { c.close(); return; }
+    prepararConexao(c);
+  }
+
+  function prepararConexao(c) {
+    c.on('open', () => c.send({ t: 'oi', nome: eu.nome, tela: !!meus.tela, mic: !!meus.mic }));
+    c.on('data', d => tratarMensagem(c, d));
+    c.on('close', () => { const p = pares.get(c.peer); if (p && p.conn === c) removerPar(c.peer); });
+  }
+
+  function tratarMensagem(c, d) {
+    if (!d || typeof d !== 'object') return;
+    const id = c.peer;
+    if (d.t === 'oi') {
+      pendentes.delete(id);
+      const ja = pares.get(id);
+      if (ja) {
+        if (ja.conn !== c) {
+          // duas conexões cruzadas: as duas pontas ficam com a aberta por quem tem o menor id
+          const iniciadorDeC = c._saida ? eu.id : id;
+          const menor = eu.id < id ? eu.id : id;
+          if (iniciadorDeC === menor) { const velha = ja.conn; ja.conn = c; setTimeout(() => velha.close(), 2000); }
+          else setTimeout(() => c.close(), 2000);
+        }
+        return;
+      }
+      pares.set(id, { nome: String(d.nome || 'Jogador').slice(0, 20), conn: c, visto: Date.now(), tela: !!d.tela, mic: !!d.mic });
+      aviso(pares.get(id).nome + ' entrou na sala');
+      enviarStream(id, 'tela');
+      enviarStream(id, 'mic');
+      renderMembros();
+      return;
+    }
+    const p = pares.get(id);
+    if (!p) return;
+    p.visto = Date.now();
+    if (d.t === 'estado') { p.tela = !!d.tela; p.mic = !!d.mic; renderMembros(); }
+    else if (d.t === 'parou') { if (d.tipo === 'tela') removerTela(id); else removerMic(id); }
+    else if (d.t === 'tchau') removerPar(id);
+  }
+
+  function removerPar(id) {
+    const p = pares.get(id);
+    if (!p) return;
+    pares.delete(id);
+    try { p.conn.close(); } catch (_) {}
+    for (const tipo of ['tela', 'mic']) { const c = saindo[tipo].get(id); if (c) { c.close(); saindo[tipo].delete(id); } }
+    removerTela(id); removerMic(id);
+    aviso(p.nome + ' saiu');
+    renderMembros();
+  }
+
+  function enviarTodos(msg) {
+    for (const p of pares.values()) if (p.conn.open) { try { p.conn.send(msg); } catch (_) {} }
+  }
+
+  function batimento() {
+    if (saiu) return;
+    const agora = Date.now();
+    enviarTodos({ t: 'ping' });
+    for (const [id, p] of pares) if (agora - p.visto > 16000) removerPar(id);
+    if (registro) {
+      for (const [id, x] of registrados) if (agora - x.visto > 16000) { registrados.delete(id); try { x.conn.close(); } catch (_) {} }
+    } else if (connRegistro) {
+      if (connRegistro.open) connRegistro.send({ t: 'ping' });
+      if (agora - ultimoRegistro > 16000) { const c = connRegistro; connRegistro = null; try { c.close(); } catch (_) {} agendarRegistro(); }
+    } else agendarRegistro();
+  }
+
+  // ---------- mídia ----------
+  function enviarStream(id, tipo) {
+    const s = meus[tipo];
+    if (!s || !peer) return;
+    const antiga = saindo[tipo].get(id); if (antiga) antiga.close();
+    const call = peer.call(id, s, { metadata: { tipo } });
+    if (!call) return;
+    saindo[tipo].set(id, call);
+    if (tipo === 'tela') ajustarBitrate(call);
+    call.on('close', () => { if (saindo[tipo].get(id) === call) saindo[tipo].delete(id); });
+    call.on('error', () => {});
+  }
+
+  function ajustarBitrate(call) {
+    const pc = call.peerConnection;
+    if (!pc) { setTimeout(() => ajustarBitrate(call), 300); return; }
+    const aplicar = () => aplicarBitrate(pc);
+    if (pc.connectionState === 'connected') aplicar();
+    pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'connected') aplicar(); });
+  }
+
+  async function aplicarBitrate(pc) {
+    const q = QUAL[$('#qualidade').value];
+    for (const s of pc.getSenders()) {
+      if (!s.track || s.track.kind !== 'video') continue;
+      const p = s.getParameters();
+      if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+      p.encodings[0].maxBitrate = q.br;
+      p.encodings[0].maxFramerate = q.fps;
+      try { await s.setParameters(p); } catch (e) { console.warn('bitrate', e); }
+    }
+  }
+
+  function receberChamada(call) {
+    const tipo = call.metadata && call.metadata.tipo;
+    if (tipo !== 'tela' && tipo !== 'mic') { call.close(); return; }
+    call.answer();
+    call.on('stream', s => { if (tipo === 'tela') mostrarTela(call.peer, s, call); else tocarMic(call.peer, s, call); });
+    call.on('close', () => { if (tipo === 'tela') removerTela(call.peer, call); else removerMic(call.peer, call); });
+    call.on('error', () => {});
+  }
+
+  async function alternarTela() {
+    if (meus.tela) { pararTela(); return; }
+    const q = QUAL[$('#qualidade').value];
+    const comSom = $('#som-jogo').checked;
+    try {
+      const s = await navigator.mediaDevices.getDisplayMedia({
+        video: { height: { ideal: q.h }, frameRate: { ideal: q.fps, max: q.fps } },
+        audio: comSom ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, restrictOwnAudio: true } : false,
+        systemAudio: comSom ? 'include' : 'exclude',
+        selfBrowserSurface: 'exclude',
+        surfaceSwitching: 'include'
+      });
+      const v = s.getVideoTracks()[0];
+      if (v && 'contentHint' in v) v.contentHint = 'motion';
+      if (v) v.addEventListener('ended', pararTela);
+      meus.tela = s;
+      mostrarTela(eu.id, s, null);
+      for (const id of pares.keys()) enviarStream(id, 'tela');
+      anunciarEstado();
+    } catch (e) {
+      if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') aviso('Não deu para compartilhar: ' + e.message);
+    }
+  }
+
+  function pararTela() {
+    if (!meus.tela) return;
+    meus.tela.getTracks().forEach(t => t.stop());
+    meus.tela = null;
+    for (const c of saindo.tela.values()) c.close();
+    saindo.tela.clear();
+    enviarTodos({ t: 'parou', tipo: 'tela' });
+    removerTela(eu.id);
+    anunciarEstado();
+  }
+
+  async function alternarMic() {
+    if (meus.mic) {
+      meus.mic.getTracks().forEach(t => t.stop());
+      meus.mic = null;
+      for (const c of saindo.mic.values()) c.close();
+      saindo.mic.clear();
+      enviarTodos({ t: 'parou', tipo: 'mic' });
+      anunciarEstado();
+      return;
+    }
+    try {
+      meus.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      for (const id of pares.keys()) enviarStream(id, 'mic');
+      anunciarEstado();
+    } catch (e) { aviso('Microfone bloqueado ou indisponível.'); }
+  }
+
+  function anunciarEstado() {
+    enviarTodos({ t: 'estado', tela: !!meus.tela, mic: !!meus.mic });
+    $('#btn-tela').textContent = meus.tela ? 'Parar de compartilhar' : 'Compartilhar tela';
+    $('#btn-tela').classList.toggle('ativo', !!meus.tela);
+    $('#btn-mic').textContent = meus.mic ? 'Microfone: ligado' : 'Microfone: desligado';
+    $('#btn-mic').classList.toggle('mic-on', !!meus.mic);
+    renderMembros();
+  }
+
+  // ---------- telas na grade ----------
+  function nomeDe(id) { return id === eu.id ? eu.nome + ' (você)' : (pares.get(id) ? pares.get(id).nome : 'Jogador'); }
+
+  function mostrarTela(id, stream, call) {
+    let t = tiles.get(id);
+    if (!t) {
+      const el = document.createElement('figure');
+      el.className = 'tile';
+      const meu = id === eu.id;
+      el.innerHTML = '<video autoplay playsinline></video><figcaption><span class="nome"></span><span class="info"></span><span class="acoes">' +
+        (meu ? '' : '<input type="range" min="0" max="1" step="0.05" value="1" title="Volume do jogo dessa pessoa" aria-label="Volume">') +
+        '<button type="button" class="b-destaque">Destacar</button><button type="button" class="b-cheia">Tela cheia</button></span></figcaption>';
+      const video = el.querySelector('video');
+      video.muted = meu;
+      el.querySelector('.b-destaque').onclick = () => {
+        const ativo = !el.classList.contains('destaque');
+        for (const x of tiles.values()) x.el.classList.remove('destaque');
+        el.classList.toggle('destaque', ativo);
+        if (ativo) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      el.querySelector('.b-cheia').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {}); };
+      el.addEventListener('dblclick', () => el.querySelector('.b-cheia').click());
+      const vol = el.querySelector('input[type=range]');
+      if (vol) vol.oninput = () => { video.volume = +vol.value; };
+      $('#grade').appendChild(el);
+      t = { el, video, call: null };
+      tiles.set(id, t);
+    }
+    t.call = call;
+    t.el.querySelector('.nome').textContent = nomeDe(id);
+    if (t.video.srcObject !== stream) {
+      t.video.srcObject = stream;
+      t.video.play().catch(() => {
+        // navegador bloqueou som automático: toca mudo e oferece botão
+        t.video.muted = true; t.video.play().catch(() => {});
+        if (!t.el.querySelector('.ativar-som')) {
+          const b = document.createElement('button');
+          b.className = 'ativar-som'; b.textContent = 'Clique para ativar o som';
+          b.onclick = () => { t.video.muted = false; t.video.play(); b.remove(); };
+          t.el.appendChild(b);
+        }
+      });
+    }
+    atualizarVazio();
+  }
+
+  function removerTela(id, call) {
+    const t = tiles.get(id);
+    if (!t || (call && t.call && t.call !== call)) return;
+    t.video.srcObject = null;
+    t.el.remove();
+    tiles.delete(id);
+    atualizarVazio();
+  }
+
+  function tocarMic(id, stream, call) {
+    let a = audios.get(id);
+    if (!a) { const el = new Audio(); el.autoplay = true; a = { el, call: null }; audios.set(id, a); }
+    a.call = call;
+    if (a.el.srcObject !== stream) { a.el.srcObject = stream; a.el.play().catch(() => {}); }
+  }
+
+  function removerMic(id, call) {
+    const a = audios.get(id);
+    if (!a || (call && a.call && a.call !== call)) return;
+    a.el.srcObject = null;
+    audios.delete(id);
+  }
+
+  function atualizarVazio() { $('#vazio').hidden = tiles.size > 0; }
+
+  // resolução e fps de cada tela, para saber se a internet está aguentando
+  const quadros = new WeakMap();
+  setInterval(() => {
+    for (const t of tiles.values()) {
+      const v = t.video;
+      if (!v.videoHeight) continue;
+      let fps = '';
+      if (v.getVideoPlaybackQuality) {
+        const total = v.getVideoPlaybackQuality().totalVideoFrames;
+        const antes = quadros.get(v);
+        quadros.set(v, total);
+        if (antes != null) fps = ' · ' + Math.round((total - antes) / 2) + 'fps';
+      }
+      t.el.querySelector('.info').textContent = v.videoWidth + '×' + v.videoHeight + fps;
+    }
+  }, 2000);
+
+  function renderMembros() {
+    const box = $('#membros');
+    box.innerHTML = '';
+    const lista = [{ id: eu.id, nome: eu.nome + ' (você)', tela: !!meus.tela, mic: !!meus.mic }];
+    for (const [id, p] of pares) lista.push({ id, nome: p.nome, tela: p.tela, mic: p.mic });
+    for (const m of lista) {
+      const s = document.createElement('span');
+      s.className = 'chip';
+      const b = document.createElement('b'); b.textContent = m.nome; s.appendChild(b);
+      if (m.tela) { const x = document.createElement('span'); x.className = 'ao-vivo'; x.textContent = ' · ao vivo'; s.appendChild(x); }
+      if (m.mic) { const x = document.createElement('span'); x.className = 'falando'; x.textContent = ' · mic'; s.appendChild(x); }
+      box.appendChild(s);
+    }
+  }
+
+  // ---------- botões ----------
+  $('#btn-tela').onclick = alternarTela;
+  $('#btn-mic').onclick = alternarMic;
+  $('#qualidade').onchange = () => {
+    if (!meus.tela) return;
+    const q = QUAL[$('#qualidade').value];
+    const v = meus.tela.getVideoTracks()[0];
+    if (v) v.applyConstraints({ height: { ideal: q.h }, frameRate: { ideal: q.fps, max: q.fps } }).catch(() => {});
+    for (const c of saindo.tela.values()) if (c.peerConnection) aplicarBitrate(c.peerConnection);
+  };
+  $('#btn-link').onclick = async () => {
+    const url = location.origin + location.pathname + '?sala=' + encodeURIComponent(codigo);
+    try { await navigator.clipboard.writeText(url); aviso('Link copiado. Mande para a galera.'); }
+    catch (_) { prompt('Copie o link:', url); }
+  };
+  $('#btn-sair').onclick = () => { sair(); location.href = location.pathname + '?sala=' + encodeURIComponent(codigo); };
+  window.addEventListener('pagehide', sair);
+
+  function sair() {
+    if (saiu) return;
+    saiu = true;
+    enviarTodos({ t: 'tchau' });
+    for (const s of Object.values(meus)) if (s) s.getTracks().forEach(t => t.stop());
+    try { registro && registro.destroy(); } catch (_) {}
+    try { peer && peer.destroy(); } catch (_) {}
+  }
+
+  function aviso(txt) {
+    const d = document.createElement('div');
+    d.className = 'aviso'; d.textContent = txt;
+    $('#avisos').appendChild(d);
+    setTimeout(() => d.remove(), 4500);
+  }
+})();
+</script>
+</body>
+</html>
